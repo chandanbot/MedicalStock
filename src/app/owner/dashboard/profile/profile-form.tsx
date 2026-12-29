@@ -111,7 +111,7 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    const phonePattern = /^[+]?[d\s()-]{10,15}$/;
+    const phonePattern = /^[+]?\\d[\\d\\s()-]{8,14}$/;
     if (!values.name.trim() || !values.phone.trim() || !values.address.trim() || !values.city.trim() || !values.state.trim() || !values.postal_code.trim()) {
       setMessage("Please complete all required fields: store name, contact number and full address."); setMessageType("error"); return;
     }
@@ -133,9 +133,11 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
       const client = createClient();
       let pharmacyId = pharmacy?.id;
       if (!pharmacyId) {
+        const { data: { user } } = await client.auth.getUser();
+        if (!user) throw new Error("Your owner session has expired. Please sign in again.");
         const slug = values.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + crypto.randomUUID().slice(0, 8);
         const { data, error } = await client.from("pharmacies").insert({
-          owner_user_id: (await client.auth.getUser()).data.user?.id,
+          owner_user_id: user.id,
           name: values.name.trim(), slug, is_published: false,
         }).select("id").single();
         if (error || !data) throw error ?? new Error("Could not create pharmacy profile.");
@@ -152,7 +154,11 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
       const clean = (value: string) => value.trim() || null;
       const updatePayload: Record<string, unknown> = {
         name: values.name.trim(), updated_at: new Date().toISOString(),
-        opening_hours: { opening_time: clean(values.opening_time), closing_time: clean(values.closing_time) },
+        opening_hours: {
+          ...(pharmacy?.opening_hours ?? {}),
+          ...(values.opening_time.trim() ? { opening_time: values.opening_time.trim() } : {}),
+          ...(values.closing_time.trim() ? { closing_time: values.closing_time.trim() } : {}),
+        },
       };
       const map: Record<string, keyof FormValues> = {
         display_name: "display_name", owner_full_name: "owner_full_name", phone: "phone",
@@ -168,18 +174,18 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
       if (nextBanner) updatePayload.banner_url = nextBanner;
       if (values.store_description.trim()) updatePayload.public_description = values.store_description.trim();
 
-      const { error: updateError } = pharmacy
-        ? await client.from("pharmacies").update(updatePayload).eq("id", pharmacyId)
-        : await client.from("pharmacies").update(updatePayload).eq("id", pharmacyId);
+      const { error: updateError } = await client.from("pharmacies").update(updatePayload).eq("id", pharmacyId);
       if (updateError) throw updateError;
 
       if (values.licence_number.trim()) {
-        const licencePayload = {
+        const licencePayload: Record<string, unknown> = {
           pharmacy_id: pharmacyId, licence_number: values.licence_number.trim(),
-          licence_type: clean(values.licence_type), licence_holder_name: clean(values.licence_holder_name),
-          issued_on: clean(values.issued_on), valid_until: clean(values.valid_until),
-          ...(nextLicencePath ? { document_path: nextLicencePath } : {}),
         };
+        if (values.licence_type.trim()) licencePayload.licence_type = values.licence_type.trim();
+        if (values.licence_holder_name.trim()) licencePayload.licence_holder_name = values.licence_holder_name.trim();
+        if (values.issued_on.trim()) licencePayload.issued_on = values.issued_on.trim();
+        if (values.valid_until.trim()) licencePayload.valid_until = values.valid_until.trim();
+        if (nextLicencePath) licencePayload.document_path = nextLicencePath;
         const licenceWrite = licence?.id
           ? await client.from("pharmacy_licences").update(licencePayload).eq("id", licence.id)
           : await client.from("pharmacy_licences").insert(licencePayload);
