@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock3, MapPin, Mail, Phone, Pill, ShieldAlert, Stethoscope, Store, HeartPulse, ClipboardList, FileText, PackageCheck, CalendarDays , BookOpen, Eye, Target, Users } from "lucide-react";
+import { ArrowRight, Clock3, MapPin, Mail, Phone, Pill, ShieldAlert, Store, HeartPulse, ClipboardList, PackageCheck, CalendarDays , BookOpen, Eye, Target, Users } from "lucide-react";
 import PublicSiteShell from "@/components/public-site-shell";
 import DemoMedicineCatalogue from "@/components/demo-medicine-catalogue";
 import DemoMedia from "@/components/demo-media";
