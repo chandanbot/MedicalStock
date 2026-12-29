@@ -68,7 +68,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
   return <main className="section soft" style={{ minHeight: "100vh" }}>
     <div className="container">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-        <a className="brand" href="/"><span className="mark">✚</span>Medical Store</a>
+        <a className="brand" href="/"><span className="mark">✚</span>Medical Stock</a>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ color: "#66756e", fontSize: 13 }}>{user.email}</span>
           <form action="/auth/signout" method="post"><button className="secondary">Sign out</button></form>
@@ -88,7 +88,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         <h2 style={{ marginTop: 0 }}>Create your store profile</h2>
         <p>Enter your medical store details. You can add licence and pharmacist information in the next setup step.</p>
         <form action={createPharmacy} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14, marginTop: 22 }}>
-          <label>Store name *<input name="name" required minLength={2} maxLength={120} placeholder="e.g. City Medical Store" style={inputStyle}/></label>
+          <label>Store name *<input name="name" required minLength={2} maxLength={120} placeholder="e.g. City Medical Stock" style={inputStyle}/></label>
           <label>Website URL name *<input name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" minLength={3} maxLength={60} placeholder="city-medical-store" style={inputStyle}/></label>
           <label>Phone number<input name="phone" maxLength={30} placeholder="Store contact number" style={inputStyle}/></label>
           <label>Address<input name="address" maxLength={300} placeholder="Shop / street address" style={inputStyle}/></label>
