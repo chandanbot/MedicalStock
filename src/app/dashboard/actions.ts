@@ -23,8 +23,7 @@ const medicineSchema = z.object({
   strength: z.string().trim().max(80).optional(),
   dosage_form: z.string().trim().max(80).optional(),
   pack_size: z.string().trim().max(80).optional(),
-  category: z.string().trim().max(80).optional(),
-  status: z.enum(["in_stock", "low_stock", "out_of_stock", "unknown"])
+  category: z.string().trim().max(80).optional()
 });
 
 function optional(value: FormDataEntryValue | null) {
@@ -75,8 +74,7 @@ export async function addMedicine(formData: FormData) {
     strength: optional(formData.get("strength")),
     dosage_form: optional(formData.get("dosage_form")),
     pack_size: optional(formData.get("pack_size")),
-    category: optional(formData.get("category")),
-    status: formData.get("status") ?? "unknown"
+    category: optional(formData.get("category"))
   });
   if (!z.string().uuid().safeParse(pharmacyId).success || !parsed.success) {
     redirect("/dashboard?error=invalid-medicine");
@@ -100,68 +98,31 @@ export async function addMedicine(formData: FormData) {
 
   if (error || !medicine) redirect("/dashboard?error=medicine-save-failed");
 
-  const { error: stockError } = await supabase.from("medicine_stock").insert({
-    medicine_id: medicine.id,
-    status: parsed.data.status,
-    updated_by: user.id
+  const { error: stockError } = await supabase.rpc("adjust_medicine_batch_stock", {
+    p_pharmacy_id: pharmacyId,
+    p_medicine_id: medicine.id,
+    p_batch_id: null,
+    p_mode: "correct",
+    p_quantity: 0,
+    p_reason: "Initial stock ledger created",
+    p_batch_number: null,
+    p_expiry_date: null,
+    p_purchase_price: null
   });
   if (stockError) {
     await supabase.from("medicines").delete().eq("id", medicine.id).eq("pharmacy_id", pharmacyId);
     redirect("/dashboard?error=stock-save-failed");
   }
 
-  await supabase.from("stock_update_history").insert({
-    pharmacy_id: pharmacyId,
-    medicine_id: medicine.id,
-    new_status: parsed.data.status,
-    note: "Initial stock status",
-    changed_by: user.id
-  });
   revalidatePath("/dashboard");
   revalidatePath("/");
   redirect("/dashboard?success=medicine-added");
 }
 
 export async function updateMedicineStock(formData: FormData) {
-  const { supabase, user } = await getOwnerContext();
   const medicineId = String(formData.get("medicine_id") ?? "");
-  const nextStatus = formData.get("status");
-  const statusResult = z.enum(["in_stock", "low_stock", "out_of_stock", "unknown"]).safeParse(nextStatus);
-  if (!z.string().uuid().safeParse(medicineId).success || !statusResult.success) {
-    redirect("/dashboard?error=invalid-stock");
-  }
-  const status = statusResult.data;
-
-  const { data: medicine } = await supabase.from("medicines")
-    .select("id,pharmacy_id").eq("id", medicineId).maybeSingle();
-  if (!medicine) redirect("/dashboard?error=medicine-not-found");
-
-  const { data: pharmacy } = await supabase.from("pharmacies")
-    .select("id").eq("id", medicine.pharmacy_id).eq("owner_user_id", user.id).maybeSingle();
-  if (!pharmacy) redirect("/dashboard?error=not-authorized");
-
-  const { data: previous } = await supabase.from("medicine_stock")
-    .select("status").eq("medicine_id", medicineId).maybeSingle();
-
-  const { error } = await supabase.from("medicine_stock").upsert({
-    medicine_id: medicineId,
-    status,
-    updated_by: user.id,
-    last_updated_at: new Date().toISOString()
-  }, { onConflict: "medicine_id" });
-  if (error) redirect("/dashboard?error=stock-update-failed");
-
-  await supabase.from("stock_update_history").insert({
-    pharmacy_id: medicine.pharmacy_id,
-    medicine_id: medicineId,
-    previous_status: previous?.status ?? null,
-    new_status: status,
-    changed_by: user.id
-  });
-
-  revalidatePath("/dashboard");
-  revalidatePath("/");
-  redirect("/dashboard?success=stock-updated");
+  if (!z.string().uuid().safeParse(medicineId).success) redirect("/dashboard?error=invalid-stock");
+  redirect("/owner/dashboard/stock");
 }
 
 export async function deleteMedicine(formData: FormData) {

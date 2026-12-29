@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { addMedicine, createPharmacy, deleteMedicine, updateMedicineStock, updatePharmacy } from "./actions";
+import { addMedicine, createPharmacy, deleteMedicine, updatePharmacy } from "./actions";
 import PharmacistManager from "./pharmacist-manager";
 
 type DashboardProps = {
@@ -157,13 +157,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
                     <td style={{ padding: 12, borderBottom: "1px solid #edf2ee", fontWeight: 700 }}>{medicine.name}</td>
                     <td style={{ padding: 12, borderBottom: "1px solid #edf2ee", color: "#66756e" }}>{[medicine.brand_name, medicine.generic_name, medicine.strength, medicine.dosage_form].filter(Boolean).join(" · ") || "—"}</td>
                     <td style={{ padding: 12, borderBottom: "1px solid #edf2ee" }}>
-                      <form action={updateMedicineStock} style={{ display: "flex", gap: 7, minWidth: 190 }}>
-                        <input type="hidden" name="medicine_id" value={medicine.id}/>
-                        <select name="status" defaultValue={stock?.status ?? "unknown"} aria-label={`Stock status for ${medicine.name}`} style={{ ...inputStyle, marginTop: 0, padding: 8 }}>
-                          {Object.entries(statusLabels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
-                        </select>
-                        <button className="secondary" type="submit" style={{ padding: "8px 11px" }}>Save</button>
-                      </form>
+                      <Link href="/owner/dashboard/stock" className="secondary" style={{padding:"8px 11px"}}>Manage batches</Link>
                     </td>
                     <td style={{ padding: 12, borderBottom: "1px solid #edf2ee" }}>
                       <form action={deleteMedicine}><input type="hidden" name="medicine_id" value={medicine.id}/><button type="submit" className="secondary" style={{ color: "#a3382b", padding: "8px 11px" }}>Delete</button></form>
