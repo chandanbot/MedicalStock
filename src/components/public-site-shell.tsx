@@ -5,6 +5,7 @@ import type { PublicPharmacy } from "@/lib/public-pharmacy";
 import { openingHours, pharmacyAddress, pharmacyName } from "@/lib/public-pharmacy";
 import { getPublicSiteUrl } from "@/lib/seo";
 import PublicSiteNav from "./public-site-nav";
+import PublicImage from "@/components/public-image";
 
 const mainLinks = [{ href: "/", label: "Home" }, { href: "/about", label: "About Pharmacy" }, { href: "/pharmacist", label: "Pharmacist" }, { href: "/medicines", label: "Medicines" }];
 const infoLinks = [{ href: "/licence", label: "Drug Licence" }, { href: "/stock-updates", label: "Stock Updates" }, { href: "/contact", label: "Contact" }];
@@ -26,7 +27,7 @@ export default function PublicSiteShell({ pharmacy, active, children }: { pharma
         <div className="site-container public-footer-grid">
           <div className="footer-brand-column">
             <Link href="/" className="site-brand footer-brand">
-              <span className="brand-symbol">{pharmacy?.logo_url ? <img src={pharmacy.logo_url} alt="" className="public-store-logo" /> : <><Pill size={22} /><Plus className="brand-plus" size={12} /></>}</span>
+              <span className="brand-symbol">{pharmacy?.logo_url ? <PublicImage src={pharmacy.logo_url} alt="Pharmacy logo" className="public-store-logo" fallbackClassName="brand-image-fallback" /> : <><Pill size={22} /><Plus className="brand-plus" size={12} /></>}</span>
               <span className="brand-copy"><strong>{pharmacy?.display_name?.trim() || pharmacy?.name?.trim() || "Pharmacy profile setup"}</strong><small>{pharmacy ? "YOUR LOCAL PHARMACY" : "STORE NAME NOT PUBLISHED"}</small></span>
             </Link>
             <p>{pharmacy?.public_description || pharmacy?.store_description || "Pharmacy profile information, professional details and published medicine availability."}</p>
