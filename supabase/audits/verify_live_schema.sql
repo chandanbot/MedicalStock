@@ -87,3 +87,15 @@ from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
   and p.proname = 'is_pharmacy_member';
+
+-- 7) Optional: licence-document storage buckets and object policies.
+-- Supabase projects normally expose these in the storage schema.
+select id, name, public as bucket_is_public
+from storage.buckets
+order by name;
+
+select schemaname, tablename, policyname, permissive, roles, cmd, qual, with_check
+from pg_policies
+where schemaname = 'storage'
+  and tablename = 'objects'
+order by policyname;
