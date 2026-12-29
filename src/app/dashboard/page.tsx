@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { addMedicine, createPharmacy, deleteMedicine, updateMedicineStock, updatePharmacy } from "./actions";
+import PharmacistManager from "./pharmacist-manager";
 
 type DashboardProps = {
   searchParams: Promise<{ success?: string; error?: string }>;
@@ -47,6 +48,10 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
     .select("id,name,slug,is_published,phone,whatsapp,address,city,state,postal_code,public_description")
     .eq("owner_user_id", user.id)
     .maybeSingle();
+
+  const { data: pharmacists } = pharmacy
+    ? await supabase.from("pharmacists").select("id,full_name,qualification,registration_number,council_name,photo_url,availability_note,is_profile_public").eq("pharmacy_id", pharmacy.id).order("full_name")
+    : { data: [] };
 
   const { data: medicines } = pharmacy
     ? await supabase.from("medicines")
@@ -112,6 +117,8 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
           </form>
           <p style={{fontSize:12,marginTop:14}}>Public page URL: <strong>/store/{pharmacy.slug}</strong>. It will become visible only after the store is published.</p>
         </section>
+
+        <PharmacistManager pharmacyId={pharmacy.id} pharmacists={pharmacists ?? []} />
 
         <section className="contact" style={{ marginBottom: 26 }}>
           <h2 style={{ marginTop: 0 }}>Add a medicine</h2>
