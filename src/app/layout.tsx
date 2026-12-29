@@ -3,8 +3,8 @@ import { getPublicSiteUrl } from "@/lib/seo";
 import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: getPublicSiteUrl(),
-  title: { default: "Medical Stock | Your Neighbourhood Pharmacy", template: "%s" },
-  description: "Explore published pharmacy information, registered pharmacist details and medicine availability.",
+  title: { default: "Aarogya Medical Store | Demo Website", template: "%s | Aarogya Demo" },
+  description: "A fictional pharmacy website demonstration with sample pharmacy details, pharmacist profile, medicine catalogue and stock updates.",
   applicationName: "Medical Stock",
   formatDetection: { telephone: false, address: false, email: false },
 };
