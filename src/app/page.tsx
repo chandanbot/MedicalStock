@@ -3,9 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { ArrowRight, Clock3, MapPin, Phone, ShieldCheck, Stethoscope, Pill, HeartPulse, UserRound, ChevronRight } from "lucide-react";
 
 type PublicPharmacy = {
-  id: string; name: string; slug: string; address: string | null; city: string | null;
+  id: string; name: string; display_name: string | null; slug: string; logo_url: string | null; banner_url: string | null; shop_number: string | null; street_area: string | null; district: string | null; weekly_off: string | null; address: string | null; city: string | null;
   state: string | null; postal_code: string | null; phone: string | null;
-  opening_hours: Record<string, unknown> | null; public_description: string | null;
+  opening_hours: Record<string, unknown> | null; public_description: string | null; store_description: string | null;
 };
 
 export default async function HomePage() {
@@ -17,7 +17,7 @@ export default async function HomePage() {
     try {
       const supabase = await createClient();
       const { data } = await supabase.from("pharmacies")
-        .select("id,name,slug,address,city,state,postal_code,phone,opening_hours,public_description")
+        .select("id,name,display_name,slug,logo_url,banner_url,shop_number,street_area,district,weekly_off,address,city,state,postal_code,phone,opening_hours,public_description,store_description")
         .eq("is_published", true).order("name");
       pharmacies = (data ?? []) as PublicPharmacy[];
       if (pharmacies.length) {
@@ -48,8 +48,8 @@ export default async function HomePage() {
     </div></header>
 
     <section className="pharmacy-hero"><div className="site-container hero-layout">
-      <div className="hero-content"><span className="eyebrow"><i/> VERIFIED PUBLIC PHARMACY INFORMATION</span><h1>{firstPharmacy ? <>Care for your health.<br/><em>{firstPharmacy.name}</em></> : <>Care for your health.<br/><em>Close to home.</em></>}</h1>
-        <p className="hero-description">{firstPharmacy?.public_description || "Find pharmacy information, public pharmacist profiles and listed medicine information shared by participating stores."}</p>
+      <div className="hero-content"><span className="eyebrow"><i/> VERIFIED PUBLIC PHARMACY INFORMATION</span><h1>{firstPharmacy ? <>Care for your health.<br/><em>{{firstPharmacy.display_name || firstPharmacy.name}</em></> : <>Care for your health.<br/><em>Close to home.</em></>}</h1>
+        <p className="hero-description">{firstPharmacy?.store_description || firstPharmacy?.public_description || "Find pharmacy information, public pharmacist profiles and listed medicine information shared by participating stores."}</p>
         <div className="hero-buttons"><Link href="#stock" className="button-primary">Explore medicine stock <ArrowRight size={17}/></Link><Link href="#contact" className="button-outline">Contact pharmacy</Link></div>
         <div className="hero-assurances"><span><ShieldCheck size={17}/> Public store information</span><span><HeartPulse size={17}/> Confirm availability directly</span></div>
       </div>
@@ -61,14 +61,14 @@ export default async function HomePage() {
     </div></section>
 
     <section className="quick-info"><div className="site-container quick-info-grid">
-      <div><MapPin/><span><b>Visit our pharmacy</b><small>{firstPharmacy ? [firstPharmacy.address,firstPharmacy.city,firstPharmacy.state,firstPharmacy.postal_code].filter(Boolean).join(", ") || "Not Added Yet" : "No published pharmacy yet"}</small></span></div>
-      <div><Clock3/><span><b>Opening hours</b><small>{firstPharmacy?.opening_hours && Object.keys(firstPharmacy.opening_hours).length ? "See store information" : "Not Added Yet"}</small></span></div>
+      <div><MapPin/><span><b>Visit our pharmacy</b><small>{firstPharmacy ? [firstPharmacy.shop_number,firstPharmacy.address,firstPharmacy.street_area,firstPharmacy.city,firstPharmacy.district,firstPharmacy.state,firstPharmacy.postal_code].filter(Boolean).join(", ") || "Not Added Yet" : "No published pharmacy yet"}</small></span></div>
+      <div><Clock3/><span><b>Opening hours</b><small>{firstPharmacy?.opening_hours && (firstPharmacy.opening_hours.opening_time || firstPharmacy.opening_hours.closing_time) ? `${firstPharmacy.opening_hours.opening_time || "Not Added Yet"} – ${firstPharmacy.opening_hours.closing_time || "Not Added Yet"}${firstPharmacy.weekly_off ? ` · Off: ${firstPharmacy.weekly_off}` : ""}` : "Not Added Yet"}</small></span></div>
       <div><Phone/><span><b>Call the pharmacy</b><small>{firstPharmacy?.phone || "Not Added Yet"}</small></span></div>
     </div></section>
 
     <section className="public-section" id="about"><div className="site-container about-layout">
-      <div className="section-copy"><span className="section-eyebrow">ABOUT THE PHARMACY</span><h2>{firstPharmacy?.name || "Your neighbourhood health partner."}</h2>
-        <p>{firstPharmacy?.public_description || "Store information will appear here when a pharmacy owner publishes an approved public profile."}</p>
+      <div className="section-copy"><span className="section-eyebrow">ABOUT THE PHARMACY</span><h2>{firstPharmacy?.display_name || firstPharmacy?.name || "Your neighbourhood health partner."}</h2>
+        <p>{firstPharmacy?.store_description || firstPharmacy?.public_description || "Store information will appear here when a pharmacy owner publishes a public profile."}</p>
         <p className="placeholder-note">{firstPharmacy ? "Only information from a published pharmacy profile is displayed." : "No approved public pharmacy profile is available yet."}</p>
         {firstPharmacy && <Link href={`/store/${firstPharmacy.slug}`} className="inline-link">View pharmacy page <ArrowRight size={16}/></Link>}
       </div>
@@ -95,7 +95,7 @@ export default async function HomePage() {
 
     <section className="public-section contact-section" id="contact"><div className="site-container contact-panel">
       <div><span className="section-eyebrow">CONTACT YOUR PHARMACY</span><h2>We’re here to help.</h2><p>Contact details below come from the published pharmacy profile.</p></div>
-      <div className="contact-placeholder-list"><p><MapPin/> <span>Store address <b>{firstPharmacy ? [firstPharmacy.address,firstPharmacy.city,firstPharmacy.state,firstPharmacy.postal_code].filter(Boolean).join(", ") || "Not Added Yet" : "Not Added Yet"}</b></span></p><p><Phone/> <span>Phone number <b>{firstPharmacy?.phone || "Not Added Yet"}</b></span></p><p><Clock3/> <span>Opening hours <b>{firstPharmacy?.opening_hours && Object.keys(firstPharmacy.opening_hours).length ? "Available on pharmacy page" : "Not Added Yet"}</b></span></p></div>
+      <div className="contact-placeholder-list"><p><MapPin/> <span>Store address <b>{firstPharmacy ? [firstPharmacy.shop_number,firstPharmacy.address,firstPharmacy.street_area,firstPharmacy.city,firstPharmacy.district,firstPharmacy.state,firstPharmacy.postal_code].filter(Boolean).join(", ") || "Not Added Yet" : "Not Added Yet"}</b></span></p><p><Phone/> <span>Phone number <b>{firstPharmacy?.phone || "Not Added Yet"}</b></span></p><p><Clock3/> <span>Opening hours <b>{firstPharmacy?.opening_hours && (firstPharmacy.opening_hours.opening_time || firstPharmacy.opening_hours.closing_time) ? `${firstPharmacy.opening_hours.opening_time || "Not Added Yet"} – ${firstPharmacy.opening_hours.closing_time || "Not Added Yet"}` : "Not Added Yet"}</b></span></p></div>
     </div></section>
 
     {pharmacies.length > 1 && <section className="public-section"><div className="site-container"><div className="section-heading-row"><div><span className="section-eyebrow">PUBLISHED PHARMACIES</span><h2>Find a pharmacy.</h2></div></div><div className="sample-medicine-grid">{pharmacies.map((pharmacy) => <article className="sample-medicine-card" key={pharmacy.id}><div className="sample-product-art mint"><span><Pill size={30}/></span><small>PHARMACY</small></div><div className="sample-product-info"><h3>{pharmacy.name}</h3><p>{[pharmacy.city,pharmacy.state].filter(Boolean).join(", ") || "Address: Not Added Yet"}</p><Link href={`/store/${pharmacy.slug}`} className="inline-link">View pharmacy <ArrowRight size={16}/></Link></div></article>)}</div></div></section>}
