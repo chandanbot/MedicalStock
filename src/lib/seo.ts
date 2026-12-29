@@ -9,8 +9,8 @@ export function publicPageMetadata(title: string, description: string, path: str
   const url = getPublicSiteUrl();
   const fullTitle = `${title} | Medical Stock`;
   return {
-    title: fullTitle, description, alternates: { canonical },
-    openGraph: { type: "website", title: fullTitle, description, url: url ? new URL(path, url).toString() : canonical, siteName: "Medical Stock", locale: "en_IN" },
+    title: fullTitle, description, alternates: url ? { canonical: new URL(path, url).toString() } : undefined,
+    openGraph: { type: "website", title: fullTitle, description, url: url ? new URL(path, url).toString() : undefined, siteName: "Medical Stock", locale: "en_IN" },
     twitter: { card: "summary", title: fullTitle, description },
     robots: { index: true, follow: true },
   };
