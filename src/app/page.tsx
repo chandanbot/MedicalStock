@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock3, MapPin, Phone, ShieldCheck, Stethoscope, Pill, FileCheck2, CalendarDays, ClipboardList, HeartPulse, Store, Navigation } from "lucide-react";
+import { ArrowRight, Clock3, MapPin, Phone, ShieldCheck, Stethoscope, Pill, FileCheck2, CalendarDays, HeartPulse, Store, Navigation } from "lucide-react";
 import PublicSiteShell from "@/components/public-site-shell";
 import PublicImage from "@/components/public-image";
 import { getPublicPharmacy, getPublicPharmacists, getLatestPublishedMedicines, getPublicLicence, openingHours, pharmacyAddress, pharmacyName } from "@/lib/public-pharmacy";
@@ -82,7 +82,7 @@ export default async function HomePage() {
         <div className="trust-grid">
           <Link href="/pharmacist"><span><Stethoscope /></span><h3>Pharmacist information</h3><p>View approved professional profile and registration details, when published.</p><b>Meet the pharmacist <ArrowRight size={15} /></b></Link>
           <Link href="/medicines"><span><Pill /></span><h3>Published medicine stock</h3><p>Check the latest published availability snapshot. Stock is not reserved online.</p><b>Explore medicines <ArrowRight size={15} /></b></Link>
-          <Link href="/contact"><span><Phone /></span><h3>Contact information</h3><p>Find the pharmacy's published phone number, timings and location.</p><b>Contact pharmacy <ArrowRight size={15} /></b></Link>
+          <Link href="/contact"><span><Phone /></span><h3>Contact information</h3><p>Find the pharmacy&apos;s published phone number, timings and location.</p><b>Contact pharmacy <ArrowRight size={15} /></b></Link>
           <Link href="/about"><span><Store /></span><h3>Store information</h3><p>Read the pharmacy introduction and view available store details.</p><b>About the pharmacy <ArrowRight size={15} /></b></Link>
         </div>
       </div>
