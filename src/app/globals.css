@@ -517,3 +517,137 @@ body{font-size:16px;line-height:1.65;color:var(--demo-ink)}
   .demo-profile-photo { min-height: 280px; }
   .demo-heading p, .demo-page-hero p, .demo-hero p { font-size: 16px; }
 }
+
+
+/* Readability upgrade — public pharmacy website only */
+.public-site { font-size:17px; }
+.public-site p,
+.public-site li,
+.public-site .demo-disclaimer,
+.public-site .demo-warning-panel p,
+.public-site .demo-legal-card p,
+.public-site .legal-content section p,
+.public-site .legal-content>p,
+.public-site .legal-content ul {
+  font-size:17px !important;
+  line-height:1.8 !important;
+}
+.public-site small,
+.public-site .public-update-line,
+.public-site .demo-availability,
+.public-site .demo-product-category,
+.public-site .demo-price-row small,
+.public-site .demo-status-row,
+.public-site .demo-form-footnote,
+.public-site .demo-checkout-form>p,
+.public-site .demo-payment-options small,
+.public-site .demo-order-id,
+.public-site .demo-legal-intro b,
+.public-site .legal-updated,
+.public-site .private-doc-note {
+  font-size:14px !important;
+  line-height:1.6 !important;
+}
+.public-site .brand-copy strong { font-size:19px; }
+.public-site .brand-copy small { font-size:12px; }
+.public-site .public-nav a { font-size:15px !important; }
+.public-site .demo-cart-nav { font-size:16px; }
+.public-site .eyebrow,
+.public-site .section-eyebrow { font-size:13px; letter-spacing:1.2px; }
+.public-site .hero-content h1,
+.public-site .demo-hero h1 { font-size:clamp(46px,5.2vw,68px); line-height:1.08; }
+.public-site .public-page-hero h1,
+.public-site .demo-commerce-head h1 { font-size:clamp(38px,4.4vw,50px); line-height:1.15; }
+.public-site h2,
+.public-site .demo-heading h2,
+.public-site .demo-feature-row h2 { font-size:clamp(28px,3vw,34px); line-height:1.25; }
+.public-site h3,
+.public-site .demo-product-copy h3,
+.public-site .demo-update-content h2,
+.public-site .demo-contact-card h2 { font-size:23px; line-height:1.35; }
+.public-site .demo-product-copy>p,
+.public-site .demo-update-content p,
+.public-site .demo-contact-card>div:not(.demo-heading),
+.public-site .demo-form-card>p,
+.public-site .demo-form-card>small,
+.public-site .public-detail-card p,
+.public-site .public-preview-card p,
+.public-site .public-history-list span,
+.public-site .public-stock-list small { font-size:16px !important; line-height:1.75 !important; }
+.public-site .public-detail-card h2,
+.public-site .demo-cart-summary h2,
+.public-site .demo-checkout-form h2,
+.public-site .demo-empty-cart h2 { font-size:25px; }
+.public-site .public-detail-card>p b,
+.public-site .public-detail-card>p span,
+.public-site .public-detail-card dt,
+.public-site .public-detail-card dd { font-size:15px; line-height:1.6; }
+.public-site .public-preview-card>b,
+.public-site .public-history-list b,
+.public-site .public-stock-list b { font-size:16px; }
+.public-site .button-primary,
+.public-site .button-outline,
+.public-site .button-light,
+.public-site .demo-button,
+.public-site .demo-add-button,
+.public-site .demo-details-button,
+.public-site .contact-actions a { font-size:16px !important; min-height:48px; }
+.public-site .demo-product-copy { padding:20px; }
+.public-site .demo-product-photo { height:230px; }
+.public-site .demo-product-copy h3 { font-size:22px; }
+.public-site .demo-price-row>b { font-size:25px; }
+.public-site .demo-qty b { font-size:16px; }
+.public-site .demo-cart-info h2 { font-size:22px; }
+.public-site .demo-cart-info p { font-size:15px; line-height:1.65; }
+.public-site .demo-cart-line-total>b { font-size:22px; }
+.public-site .demo-cart-summary>div { font-size:16px; }
+.public-site .demo-checkout-form>label,
+.public-site .demo-payment-options span,
+.public-site .demo-contact-form label,
+.public-site .demo-form-card label { font-size:16px; }
+.public-site .demo-checkout-form input,
+.public-site .demo-contact-form input,
+.public-site .demo-contact-form textarea,
+.public-site .demo-form-card input,
+.public-site .demo-form-card textarea { font-size:17px; min-height:50px; }
+.public-site .footer-links a,
+.public-site .footer-bottom,
+.public-site .public-footer-grid p,
+.public-site .public-footer-grid>div>a:not(.site-brand) { font-size:14px !important; line-height:1.65; }
+.public-site .legal-content section h2,
+.public-site .legal-related h2 { font-size:22px; }
+.public-site .legal-related>a { font-size:16px; }
+@media (max-width:700px) {
+  .public-site { font-size:16px; }
+  .public-site p,
+  .public-site li,
+  .public-site .demo-product-copy>p,
+  .public-site .demo-update-content p,
+  .public-site .public-detail-card p,
+  .public-site .public-preview-card p,
+  .public-site .legal-content section p,
+  .public-site .legal-content>p,
+  .public-site .legal-content ul { font-size:16px !important; line-height:1.7 !important; }
+  .public-site .public-nav a { font-size:16px !important; }
+  .public-site .hero-content h1,
+  .public-site .demo-hero h1 { font-size:clamp(38px,10vw,48px); letter-spacing:-1.5px; }
+  .public-site .public-page-hero h1,
+  .public-site .demo-commerce-head h1 { font-size:36px; }
+  .public-site h2,
+  .public-site .demo-heading h2,
+  .public-site .demo-feature-row h2 { font-size:28px; }
+  .public-site h3,
+  .public-site .demo-product-copy h3,
+  .public-site .demo-update-content h2 { font-size:20px; }
+  .public-site .demo-product-photo { height:190px; }
+  .public-site .demo-product-copy { padding:15px; }
+  .public-site .button-primary,
+  .public-site .button-outline,
+  .public-site .button-light,
+  .public-site .demo-button,
+  .public-site .demo-add-button,
+  .public-site .demo-details-button { font-size:15px !important; }
+  .public-site .footer-links a,
+  .public-site .footer-bottom,
+  .public-site .public-footer-grid p { font-size:14px !important; }
+}
