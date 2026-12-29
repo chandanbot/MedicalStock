@@ -61,6 +61,9 @@ export async function POST(request: Request) {
     if (!data) return NextResponse.json({ error: "Pharmacist record was not found for this pharmacy." }, { status: 404 });
     existingProfile = data;
   }
+  for (const [key,value] of Object.entries(profile)) {
+    if (typeof value === "string" && value.trim() === "" && key !== "full_name") profile[key] = null;
+  }
   const fullName = typeof profile.full_name === "string" ? profile.full_name.trim() : existingProfile?.full_name ?? "";
   if (fullName.length < 2 || fullName.length > 120) {
     return NextResponse.json({ error: "Enter the pharmacist's full name (2–120 characters)." }, { status: 400 });
