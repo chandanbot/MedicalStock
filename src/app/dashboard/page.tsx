@@ -34,7 +34,12 @@ const messages: Record<string, string> = {
   "invalid-stock": "Invalid stock status.",
   "medicine-not-found": "Medicine not found.",
   "stock-update-failed": "Could not update stock.",
-  "medicine-delete-failed": "Could not delete the medicine."
+  "medicine-delete-failed": "Could not delete the medicine.",
+  "pharmacist-saved": "Pharmacist profile saved.",
+  "pharmacist-deleted": "Pharmacist profile deleted.",
+  "invalid-pharmacist": "Please check the pharmacist details.",
+  "pharmacist-save-failed": "Could not save the pharmacist profile.",
+  "pharmacist-delete-failed": "Could not delete the pharmacist profile."
 };
 
 export default async function DashboardPage({ searchParams }: DashboardProps) {
