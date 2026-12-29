@@ -1,0 +1,5 @@
+import type {ReactNode} from "react";
+import PublicSiteShell from "@/components/public-site-shell";
+import type {PublicPharmacy} from "@/lib/public-pharmacy";
+const demoPharmacy={id:"demo-pharmacy",name:"Aarogya Medical Store",display_name:"Aarogya Medical Store",slug:"aarogya-demo",owner_full_name:null,phone:null,whatsapp:null,address:"Demo Location",shop_number:null,street_area:null,city:"Agra",district:"Agra",state:"Uttar Pradesh",postal_code:null,google_maps_url:null,logo_url:null,banner_url:null,opening_hours:{opening_time:"9:00 AM",closing_time:"9:00 PM"},weekly_off:null,public_description:"Fictional demo pharmacy website.",store_description:"Fictional demo pharmacy website.",is_demo:true} as unknown as PublicPharmacy;
+export default function DemoCommerceShell({active,children}:{active:string;children:ReactNode}){return <PublicSiteShell pharmacy={demoPharmacy} active={active}><div className="demo-notice"><b>DEMO WEBSITE · SAMPLE SHOPPING ONLY</b> Products, prices, cart and checkout are fictional. No real sale, payment or dispensing.</div>{children}</PublicSiteShell>}

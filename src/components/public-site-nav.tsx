@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, Pill, Plus } from "lucide-react";
+import DemoCartCount from "@/components/demo-cart-count";
 import PublicImage from "@/components/public-image";
 import type { PublicPharmacy } from "@/lib/public-pharmacy";
 
