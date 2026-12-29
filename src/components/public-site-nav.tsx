@@ -24,7 +24,7 @@ export default function PublicSiteNav({ pharmacy, active }: { pharmacy: PublicPh
           </span>
           <span className="brand-copy">
             <strong>{name || "Pharmacy profile setup"}</strong>
-            <small>{name ? "YOUR LOCAL PHARMACY" : "STORE NAME NOT PUBLISHED"}</small>
+            <small>{(pharmacy as (PublicPharmacy & {is_demo?:boolean})|null)?.is_demo ? "DEMO WEBSITE" : name ? "YOUR LOCAL PHARMACY" : "STORE NAME NOT PUBLISHED"}</small>
           </span>
         </Link>
         <button className="public-menu-toggle" type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} onClick={() => setOpen(value => !value)}>
