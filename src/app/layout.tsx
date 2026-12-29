@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MedicalStock | Your Local Pharmacy",
+  title: "Medical Store | Your Local Pharmacy",
   description: "Find medicines and check the latest stock update from your local pharmacy."
 };
 
