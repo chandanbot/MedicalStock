@@ -15,8 +15,9 @@ export default function PublicSiteShell({ pharmacy, active, children }: { pharma
   const name = pharmacyName(pharmacy);
   const address = pharmacyAddress(pharmacy);
   const base = getPublicSiteUrl();
-  const hasLocation = Boolean(pharmacy?.google_maps_url || address);
-  const directions = pharmacy?.google_maps_url || (address ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address) : "");
+  const isDemo = Boolean((pharmacy as (PublicPharmacy & {is_demo?:boolean})|null)?.is_demo);
+  const hasLocation = !isDemo && Boolean(pharmacy?.google_maps_url || address);
+  const directions = isDemo ? "" : pharmacy?.google_maps_url || (address ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address) : "");
   const hasHours = Boolean(pharmacy?.opening_hours?.opening_time || pharmacy?.opening_hours?.closing_time);
   const structuredData = pharmacy && !(pharmacy as PublicPharmacy & {is_demo?:boolean}).is_demo ? { "@context": "https://schema.org", "@type": "Pharmacy", "name": name, "url": base?.toString(), "telephone": pharmacy.phone || undefined, "image": pharmacy.banner_url || pharmacy.logo_url || undefined, "address": address ? { "@type": "PostalAddress", "streetAddress": [pharmacy.shop_number, pharmacy.address, pharmacy.street_area].filter(Boolean).join(", "), "addressLocality": pharmacy.city || pharmacy.district || undefined, "addressRegion": pharmacy.state || undefined, "postalCode": pharmacy.postal_code || undefined, "addressCountry": "IN" } : undefined } : null;
   return (
