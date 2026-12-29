@@ -1,4 +1,4 @@
-grant select(pharmacy_id,published_at,item_count) on public.medicine_publication_history to anon;
+grant select(id,pharmacy_id,published_at,item_count) on public.medicine_publication_history to anon;
 drop policy if exists "Public read latest publication timestamp" on public.medicine_publication_history;
 create policy "Public read latest publication timestamp" on public.medicine_publication_history
 for select to anon,authenticated using (
