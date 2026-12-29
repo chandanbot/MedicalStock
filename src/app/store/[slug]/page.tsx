@@ -1,0 +1,69 @@
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import MedicineSearch from "./medicine-search";
+
+type PageProps = { params: Promise<{ slug: string }> };
+
+export default async function PublicPharmacyPage({ params }: PageProps) {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const { data: pharmacy } = await supabase
+    .from("pharmacies")
+    .select("id,name,slug,address,city,state,postal_code,phone,whatsapp,opening_hours,public_description,updated_at")
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .maybeSingle();
+
+  if (!pharmacy) notFound();
+
+  const { data: medicines } = await supabase
+    .from("medicines")
+    .select("id,name,brand_name,generic_name,strength,dosage_form,category,medicine_stock(status,last_updated_at)")
+    .eq("pharmacy_id", pharmacy.id)
+    .eq("is_listed", true)
+    .order("name");
+
+  const lastUpdated = medicines?.reduce((latest, item) => {
+    const stock = Array.isArray(item.medicine_stock) ? item.medicine_stock[0] : item.medicine_stock;
+    const date = stock?.last_updated_at ? new Date(stock.last_updated_at).getTime() : 0;
+    return Math.max(latest, date);
+  }, 0) ?? 0;
+
+  return <>
+    <header><div className="container nav">
+      <a className="brand" href="/"><span className="mark">✚</span>MedicalStock</a>
+      <a className="secondary" href="#contact">Contact store</a>
+    </div></header>
+    <main>
+      <section className="hero"><div className="container hero-grid">
+        <div><span className="tag">Local pharmacy</span><h1>{pharmacy.name}</h1>
+          <p>{pharmacy.public_description || "Your neighbourhood pharmacy. Contact the store to confirm medicine availability and opening hours."}</p>
+          <div className="actions"><a className="btn" href="#medicines">Check medicine list</a>{pharmacy.phone && <a className="secondary" href={`tel:${pharmacy.phone}`}>Call pharmacy</a>}</div>
+        </div>
+        <aside className="hero-card"><div className="symbol">🏥</div><h2>Store information</h2>
+          <p>{[pharmacy.address,pharmacy.city,pharmacy.state,pharmacy.postal_code].filter(Boolean).join(", ") || "Address not provided"}</p>
+          {pharmacy.phone && <p style={{marginTop:12}}>Phone: {pharmacy.phone}</p>}
+        </aside>
+      </div></section>
+      <section className="section" id="medicines"><div className="container">
+        <div className="heading"><h2>Medicine availability</h2><p>Search the store's public medicine catalogue. Availability can change; contact the pharmacy before visiting.</p></div>
+        <MedicineSearch medicines={(medicines ?? []).map(item => {
+          const stock = Array.isArray(item.medicine_stock) ? item.medicine_stock[0] : item.medicine_stock;
+          return { id:item.id,name:item.name,brand:item.brand_name,generic:item.generic_name,strength:item.strength,form:item.dosage_form,category:item.category,status:stock?.status ?? "unknown" };
+        })}/>
+        <div className="notice">Stock information is indicative and is not a reservation or guarantee. Prescription medicines are supplied only in accordance with applicable laws and valid prescription requirements.</div>
+        {lastUpdated > 0 && <p style={{color:"#66756e",fontSize:12,marginTop:14}}>Latest stock update: {new Date(lastUpdated).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p>}
+      </div></section>
+      <section className="section soft" id="contact"><div className="container contact-grid">
+        <div className="heading"><h2>Contact {pharmacy.name}</h2><p>Confirm stock, prices and opening hours directly with the pharmacy.</p></div>
+        <article className="contact"><h3>Store contact</h3>
+          <p>{[pharmacy.address,pharmacy.city,pharmacy.state,pharmacy.postal_code].filter(Boolean).join(", ") || "Address not provided"}</p>
+          {pharmacy.phone && <p style={{marginTop:10}}>Phone: <a href={`tel:${pharmacy.phone}`}>{pharmacy.phone}</a></p>}
+          {pharmacy.whatsapp && <p style={{marginTop:10}}><a className="btn" href={`https://wa.me/${pharmacy.whatsapp.replace(/[^0-9]/g,"")}`} target="_blank" rel="noreferrer">WhatsApp store</a></p>}
+        </article>
+      </div></section>
+    </main>
+    <footer className="footer"><div className="container footer-row"><span>Powered by MedicalStock</span><span>Medicine information is subject to confirmation by the pharmacy.</span></div></footer>
+  </>;
+}
