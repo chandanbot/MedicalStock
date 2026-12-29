@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ArrowLeft, LayoutDashboard, LogOut, Pill, ShieldCheck, Store, UserRound } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, LogOut, Pill, ShieldCheck, Store, Stethoscope } from "lucide-react";
 import MedicalStoreProfileForm from "./profile-form";
 
 export default async function MedicalStoreProfilePage() {
