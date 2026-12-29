@@ -56,7 +56,7 @@ export default async function PublicPharmacyPage({ params }: PageProps) {
       </div></section>
       <section className="section soft" id="pharmacists"><div className="container">
         <div className="heading"><h2>Verified pharmacist information</h2><p>Only profiles marked public and verified are displayed. Confirm availability directly with the store.</p></div>
-        {pharmacists?.length ? <div className="cards">{pharmacists.map(person=><article className="card" key={person.id}>{person.photo_url ? <img src={person.photo_url} alt={person.full_name} style={{width:76,height:76,borderRadius:"50%",objectFit:"cover"}}/> : <div className="symbol">👨‍⚕️</div>}<h3>{person.full_name}</h3><p>{[person.qualification,person.registration_number && `Registration: ${person.registration_number}`,person.registration_council || person.council_name].filter(Boolean).join(" · ") || "Professional details not provided"}</p>{person.current_availability && <p>Availability: {person.current_availability}</p>}{(person.working_days || person.working_hours) && <p>Working hours: {[person.working_days,person.working_hours].filter(Boolean).join(" · ")}</p>}</article>)}</div> : <p className="notice">Pharmacist information has not been added yet.</p>}
+        {pharmacists?.length ? <div className="cards">{pharmacists.map(person=><article className="card" key={person.id}>{person.photo_url ? <img src={person.photo_url} alt={person.full_name+" — registered pharmacist"} loading="lazy" decoding="async" style={{width:76,height:76,borderRadius:"50%",objectFit:"cover"}}/> : <div className="symbol">👨‍⚕️</div>}<h3>{person.full_name}</h3><p>{[person.qualification,person.registration_number && `Registration: ${person.registration_number}`,person.registration_council || person.council_name].filter(Boolean).join(" · ") || "Professional details not provided"}</p>{person.current_availability && <p>Availability: {person.current_availability}</p>}{(person.working_days || person.working_hours) && <p>Working hours: {[person.working_days,person.working_hours].filter(Boolean).join(" · ")}</p>}</article>)}</div> : <p className="notice">Pharmacist information has not been added yet.</p>}
       </div></section>
       <section className="section" id="medicines"><div className="container">
         <div className="heading"><h2>Medicine availability</h2><p>Search the store&apos;s public medicine catalogue. Availability can change; contact the pharmacy before visiting.</p></div>
@@ -73,6 +73,6 @@ export default async function PublicPharmacyPage({ params }: PageProps) {
         </article>
       </div></section>
     </main>
-    <footer className="footer"><div className="container footer-row"><span>Powered by MedicalStock</span><span>Medicine information is subject to confirmation by the pharmacy.</span></div></footer>
+    <footer className="footer"><div className="container footer-row"><span>Powered by MedicalStock</span><span>Medicine information is subject to confirmation by the pharmacy.</span></div><nav className="footer-legal-links" aria-label="Legal links"><Link href="/privacy-policy">Privacy Policy</Link><Link href="/terms-and-conditions">Terms and Conditions</Link><Link href="/disclaimer">Medical Disclaimer</Link><Link href="/contact">Contact</Link></nav></footer>
   </>;
 }
