@@ -1,5 +1,2 @@
-import type {Metadata} from "next";
-import PublicSiteShell from "@/components/public-site-shell";
-import {getPublicPharmacy} from "@/lib/public-pharmacy";
-export const metadata:Metadata={title:"Privacy Policy | Pharmacy Website",description:"Privacy information for visitors to this pharmacy website."};
-export default async function PrivacyPage(){const p=await getPublicPharmacy();return <PublicSiteShell pharmacy={p} active=""><section className="public-page-hero"><div className="site-container"><span className="section-eyebrow">YOUR PRIVACY</span><h1>Privacy Policy</h1><p>How this pharmacy website presents information.</p></div></section><section className="public-section"><div className="site-container public-detail-card"><h2>Public information</h2><p>This website displays pharmacy information, verified pharmacist professional details, approved drug licence information and stock availability snapshots that the pharmacy has chosen and is authorised to publish.</p><h2>Private information</h2><p>Owner account details, personal contact information not marked public, purchase prices, exact internal inventory, private certificates and licence document files are not intended for public display.</p><h2>Medicine availability</h2><p>Availability can change after publication. Contact the pharmacy to confirm before visiting. This website does not provide online ordering or medical advice.</p></div></section></PublicSiteShell>;}
+import { permanentRedirect } from "next/navigation";
+export default function LegacyPrivacyPage(){permanentRedirect("/privacy-policy");}
