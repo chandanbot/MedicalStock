@@ -29,7 +29,7 @@ export default function Home() {
   </header>
   <main>
    <section style={{background:"radial-gradient(ellipse at 82% 35%,#d9f1e2 0,transparent 34%),linear-gradient(120deg,#f4faf6,#eaf6ee)",overflow:"hidden"}}>
-    <div className="container" style={{display:"grid",gridTemplateColumns:"1.05fr .95fr",gap:24,alignItems:"center",paddingTop:60,paddingBottom:48,minHeight:480}}>
+    <div className="container store-hero-layout" style={{display:"grid",gridTemplateColumns:"1.05fr .95fr",gap:24,alignItems:"center",paddingTop:60,paddingBottom:48,minHeight:480}}>
      <div><span className="tag">✦ YOUR HEALTH, OUR PRIORITY</span><h1 style={{fontSize:"clamp(42px,5vw,66px)",lineHeight:1.04,letterSpacing:-3,color:"#15372a",margin:"22px 0"}}>Everyday health<br/><span style={{color:"#078557"}}>essentials,</span><br/>closer to home.</h1>
       <p style={{fontSize:16,lineHeight:1.8,color:"#687b71",maxWidth:480}}>Explore a helpful medicine directory and connect with your neighbourhood pharmacy for product information and availability.</p>
       <div className="actions"><a className="btn" href="#medicines">Explore medicines →</a><a className="secondary" href="#contact">Talk to the pharmacy</a></div>
