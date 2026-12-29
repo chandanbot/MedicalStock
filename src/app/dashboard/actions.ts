@@ -184,3 +184,48 @@ export async function deleteMedicine(formData: FormData) {
   revalidatePath("/");
   redirect("/dashboard?success=medicine-deleted");
 }
+
+
+const pharmacyUpdateSchema = pharmacySchema.extend({
+  public_description: z.string().trim().max(1000).optional(),
+  whatsapp: z.string().trim().max(30).optional()
+});
+
+export async function updatePharmacy(formData: FormData) {
+  const { supabase, user } = await getOwnerContext();
+  const pharmacyId = String(formData.get("pharmacy_id") ?? "");
+  const parsed = pharmacyUpdateSchema.safeParse({
+    name: formData.get("name"),
+    slug: formData.get("slug"),
+    phone: optional(formData.get("phone")),
+    address: optional(formData.get("address")),
+    city: optional(formData.get("city")),
+    state: optional(formData.get("state")) ?? "Uttar Pradesh",
+    postal_code: optional(formData.get("postal_code")),
+    whatsapp: optional(formData.get("whatsapp")),
+    public_description: optional(formData.get("public_description"))
+  });
+  if (!z.string().uuid().safeParse(pharmacyId).success || !parsed.success) {
+    redirect("/dashboard?error=invalid-store");
+  }
+
+  const { error } = await supabase.from("pharmacies")
+    .update({
+      ...parsed.data,
+      phone: parsed.data.phone ?? null,
+      address: parsed.data.address ?? null,
+      city: parsed.data.city ?? null,
+      state: parsed.data.state ?? "Uttar Pradesh",
+      postal_code: parsed.data.postal_code ?? null,
+      whatsapp: parsed.data.whatsapp ?? null,
+      public_description: parsed.data.public_description ?? null,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", pharmacyId)
+    .eq("owner_user_id", user.id);
+  if (error) redirect("/dashboard?error=store-save-failed");
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/store/${parsed.data.slug}`);
+  redirect("/dashboard?success=store-updated");
+}
