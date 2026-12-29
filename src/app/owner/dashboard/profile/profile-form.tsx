@@ -115,7 +115,8 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
     if (!values.name.trim() || !values.phone.trim() || !values.address.trim() || !values.city.trim() || !values.state.trim() || !values.postal_code.trim()) {
       setMessage("Please complete all required fields: store name, contact number and full address."); setMessageType("error"); return;
     }
-    if (!phonePattern.test(values.phone.trim()) || (values.alternate_phone.trim() && !phonePattern.test(values.alternate_phone.trim()))) {
+    const validPhone = (value: string) => phonePattern.test(value) && value.replace(/\D/g, "").length >= 10 && value.replace(/\D/g, "").length <= 15;
+    if (!validPhone(values.phone.trim()) || (values.alternate_phone.trim() && !validPhone(values.alternate_phone.trim()))) {
       setMessage("Enter a valid 10–15 digit contact number."); setMessageType("error"); return;
     }
     if (!/^\d{6}$/.test(values.postal_code.trim())) {
@@ -141,6 +142,7 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
         if (!createResponse.ok) throw new Error(createResult.error || "Could not create pharmacy profile.");
         pharmacyId = createResult.pharmacyId as string;
       }
+      if (!pharmacyId) throw new Error("Could not resolve your pharmacy profile.");
 
       let nextLogo = logoUrl;
       let nextBanner = bannerUrl;
