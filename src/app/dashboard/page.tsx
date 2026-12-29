@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { addMedicine, createPharmacy, deleteMedicine, updateMedicineStock } from "./actions";
+import { addMedicine, createPharmacy, deleteMedicine, updateMedicineStock, updatePharmacy } from "./actions";
 
 type DashboardProps = {
   searchParams: Promise<{ success?: string; error?: string }>;
@@ -19,6 +19,7 @@ const statusLabels: Record<string, string> = {
 
 const messages: Record<string, string> = {
   "store-created": "Store profile created successfully.",
+  "store-updated": "Store profile updated successfully.",
   "medicine-added": "Medicine added successfully.",
   "stock-updated": "Stock status updated.",
   "medicine-deleted": "Medicine removed.",
@@ -91,6 +92,25 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
           <article className="card"><div className="symbol">🏪</div><h3>{pharmacy.name}</h3><p>{[pharmacy.address, pharmacy.city, pharmacy.state, pharmacy.postal_code].filter(Boolean).join(", ") || "Address not added yet"}</p></article>
           <article className="card"><div className="symbol">💊</div><h3>{medicines?.length ?? 0} medicines</h3><p>Medicines currently listed in your catalogue.</p></article>
           <article className="card"><div className="symbol">🌐</div><h3>{pharmacy.is_published ? "Published" : "Not published"}</h3><p>Public store website status. Publishing controls will be added next.</p></article>
+        </section>
+
+        <section className="contact" style={{ marginBottom: 26 }}>
+          <h2 style={{ marginTop: 0 }}>Store profile settings</h2>
+          <p>Keep your public store details accurate. Only add information you are authorized to publish.</p>
+          <form action={updatePharmacy} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14, marginTop: 20 }}>
+            <input type="hidden" name="pharmacy_id" value={pharmacy.id}/>
+            <label>Store name *<input name="name" required minLength={2} maxLength={120} defaultValue={pharmacy.name} style={inputStyle}/></label>
+            <label>Website URL name *<input name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" minLength={3} maxLength={60} defaultValue={pharmacy.slug} style={inputStyle}/></label>
+            <label>Phone number<input name="phone" maxLength={30} defaultValue={pharmacy.phone ?? ""} style={inputStyle}/></label>
+            <label>WhatsApp number<input name="whatsapp" maxLength={30} placeholder="Country code + number" style={inputStyle}/></label>
+            <label>Address<input name="address" maxLength={300} defaultValue={pharmacy.address ?? ""} style={inputStyle}/></label>
+            <label>City<input name="city" maxLength={100} defaultValue={pharmacy.city ?? ""} style={inputStyle}/></label>
+            <label>State<input name="state" maxLength={100} defaultValue={pharmacy.state ?? "Uttar Pradesh"} style={inputStyle}/></label>
+            <label>PIN code<input name="postal_code" maxLength={12} defaultValue={pharmacy.postal_code ?? ""} style={inputStyle}/></label>
+            <label style={{ gridColumn: "1 / -1" }}>Public description<textarea name="public_description" maxLength={1000} rows={3} placeholder="Short description of your pharmacy" style={inputStyle}/></label>
+            <div style={{ gridColumn: "1 / -1" }}><button className="btn" type="submit">Save store details</button></div>
+          </form>
+          <p style={{fontSize:12,marginTop:14}}>Public page URL: <strong>/store/{pharmacy.slug}</strong>. It will become visible only after the store is published.</p>
         </section>
 
         <section className="contact" style={{ marginBottom: 26 }}>
