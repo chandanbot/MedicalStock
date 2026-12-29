@@ -1,4 +1,5 @@
 "use client";
+import {useMemo,useSyncExternalStore} from "react";
 export type DemoProduct = {id:string;name:string;category:string;description:string;price:number;image:string;availability:string};
 export type DemoCartItem = {productId:string;quantity:number};
 export const DEMO_CART_KEY = "aarogya-demo-cart-v1";
@@ -17,3 +18,9 @@ export function writeDemoCart(items:DemoCartItem[]){if(typeof window==="undefine
 export function cartCount(items:DemoCartItem[]){return items.reduce((n,x)=>n+x.quantity,0);}
 export function cartSubtotal(items:DemoCartItem[]){return items.reduce((sum,x)=>sum+(DEMO_PRODUCTS.find(p=>p.id===x.productId)?.price||0)*x.quantity,0);}
 export function updateCartItem(items:DemoCartItem[],productId:string,quantity:number){const next=items.filter(x=>x.productId!==productId);if(quantity>0)next.push({productId,quantity:Math.min(99,quantity)});return next;}
+
+const SERVER_CART_SNAPSHOT="null";
+function getDemoCartSnapshot(){return JSON.stringify(readDemoCart());}
+function getServerDemoCartSnapshot(){return SERVER_CART_SNAPSHOT;}
+function subscribeToDemoCart(listener:()=>void){if(typeof window==="undefined")return()=>{};window.addEventListener("storage",listener);window.addEventListener("demo-cart-updated",listener);return()=>{window.removeEventListener("storage",listener);window.removeEventListener("demo-cart-updated",listener)};}
+export function useDemoCart(){const snapshot=useSyncExternalStore(subscribeToDemoCart,getDemoCartSnapshot,getServerDemoCartSnapshot);return useMemo(()=>({ready:snapshot!==SERVER_CART_SNAPSHOT,items:snapshot===SERVER_CART_SNAPSHOT?[]:JSON.parse(snapshot) as DemoCartItem[]}),[snapshot]);}
