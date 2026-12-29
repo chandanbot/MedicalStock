@@ -138,7 +138,6 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
             <label>Dosage form<input name="dosage_form" maxLength={80} placeholder="Tablet / syrup" style={inputStyle}/></label>
             <label>Pack size<input name="pack_size" maxLength={80} placeholder="e.g. 10 tablets" style={inputStyle}/></label>
             <label>Category<input name="category" maxLength={80} placeholder="e.g. General" style={inputStyle}/></label>
-            <label>Stock status<select name="status" defaultValue="unknown" style={inputStyle}><option value="unknown">Not updated</option><option value="in_stock">In stock</option><option value="low_stock">Low stock</option><option value="out_of_stock">Out of stock</option></select></label>
             <div style={{ gridColumn: "1 / -1" }}><button className="btn" type="submit">Add medicine</button></div>
           </form>
         </section>
