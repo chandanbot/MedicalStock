@@ -1,6 +1,7 @@
 "use client";
 import {useMemo,useState} from "react";
-import {Search,Plus,Pencil,Trash2,X} from "lucide-react";\nimport {createClient} from "@/lib/supabase/client";
+import {Search,Plus,Pencil,Trash2,X} from "lucide-react";
+import {createClient} from "@/lib/supabase/client";
 type M={id:string;name:string;brand_name:string|null;generic_name:string|null;manufacturer:string|null;strength:string|null;dosage_form:string|null;pack_size:string|null;category:string|null;composition:string|null;unit:string|null;medicine_photo_url:string|null;mrp:number|null;selling_price:number|null;purchase_price:number|null;minimum_stock_alert:number;requires_prescription:boolean;is_listed:boolean;medicine_stock:{quantity:number|null;status:string;last_updated_at:string}|null};
 const blank={name:"",brand_name:"",generic_name:"",manufacturer:"",category:"",strength:"",dosage_form:"Tablet",pack_size:"",unit:"strip",composition:"",medicine_photo_url:"",minimum_stock_alert:5,mrp:"",selling_price:"",purchase_price:"",requires_prescription:false,is_listed:true};
 const cats=["Analgesic","Antibiotic","Antacid","Antihistamine","Cardiovascular","Diabetes","Dermatology","Respiratory","Vitamins & Supplements","Other"];
