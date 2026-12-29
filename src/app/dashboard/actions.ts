@@ -1,0 +1,185 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+
+const pharmacySchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  slug: z.string().trim().toLowerCase().min(3).max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  phone: z.string().trim().max(30).optional(),
+  address: z.string().trim().max(300).optional(),
+  city: z.string().trim().max(100).optional(),
+  state: z.string().trim().max(100).optional(),
+  postal_code: z.string().trim().max(12).optional()
+});
+
+const medicineSchema = z.object({
+  name: z.string().trim().min(2).max(160),
+  brand_name: z.string().trim().max(120).optional(),
+  generic_name: z.string().trim().max(120).optional(),
+  manufacturer: z.string().trim().max(120).optional(),
+  strength: z.string().trim().max(80).optional(),
+  dosage_form: z.string().trim().max(80).optional(),
+  pack_size: z.string().trim().max(80).optional(),
+  category: z.string().trim().max(80).optional(),
+  status: z.enum(["in_stock", "low_stock", "out_of_stock", "unknown"])
+});
+
+function optional(value: FormDataEntryValue | null) {
+  const result = String(value ?? "").trim();
+  return result.length ? result : undefined;
+}
+
+async function getOwnerContext() {
+  const supabase = await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) redirect("/login");
+  return { supabase, user };
+}
+
+export async function createPharmacy(formData: FormData) {
+  const { supabase, user } = await getOwnerContext();
+  const parsed = pharmacySchema.safeParse({
+    name: formData.get("name"),
+    slug: formData.get("slug"),
+    phone: optional(formData.get("phone")),
+    address: optional(formData.get("address")),
+    city: optional(formData.get("city")),
+    state: optional(formData.get("state")) ?? "Uttar Pradesh",
+    postal_code: optional(formData.get("postal_code"))
+  });
+  if (!parsed.success) redirect("/dashboard?error=invalid-store");
+
+  const { error } = await supabase.from("pharmacies").insert({
+    ...parsed.data,
+    owner_user_id: user.id
+  });
+  if (error) {
+    const code = error.code === "23505" ? "slug-taken" : "store-save-failed";
+    redirect(`/dashboard?error=${code}`);
+  }
+  revalidatePath("/dashboard");
+  redirect("/dashboard?success=store-created");
+}
+
+export async function addMedicine(formData: FormData) {
+  const { supabase, user } = await getOwnerContext();
+  const pharmacyId = String(formData.get("pharmacy_id") ?? "");
+  const parsed = medicineSchema.safeParse({
+    name: formData.get("name"),
+    brand_name: optional(formData.get("brand_name")),
+    generic_name: optional(formData.get("generic_name")),
+    manufacturer: optional(formData.get("manufacturer")),
+    strength: optional(formData.get("strength")),
+    dosage_form: optional(formData.get("dosage_form")),
+    pack_size: optional(formData.get("pack_size")),
+    category: optional(formData.get("category")),
+    status: formData.get("status") ?? "unknown"
+  });
+  if (!z.string().uuid().safeParse(pharmacyId).success || !parsed.success) {
+    redirect("/dashboard?error=invalid-medicine");
+  }
+
+  const { data: pharmacy, error: pharmacyError } = await supabase
+    .from("pharmacies").select("id").eq("id", pharmacyId).eq("owner_user_id", user.id).maybeSingle();
+  if (pharmacyError || !pharmacy) redirect("/dashboard?error=not-authorized");
+
+  const { data: medicine, error } = await supabase.from("medicines").insert({
+    pharmacy_id: pharmacyId,
+    name: parsed.data.name,
+    brand_name: parsed.data.brand_name ?? null,
+    generic_name: parsed.data.generic_name ?? null,
+    manufacturer: parsed.data.manufacturer ?? null,
+    strength: parsed.data.strength ?? null,
+    dosage_form: parsed.data.dosage_form ?? null,
+    pack_size: parsed.data.pack_size ?? null,
+    category: parsed.data.category ?? null
+  }).select("id").single();
+
+  if (error || !medicine) redirect("/dashboard?error=medicine-save-failed");
+
+  const { error: stockError } = await supabase.from("medicine_stock").insert({
+    medicine_id: medicine.id,
+    status: parsed.data.status,
+    updated_by: user.id
+  });
+  if (stockError) {
+    await supabase.from("medicines").delete().eq("id", medicine.id).eq("pharmacy_id", pharmacyId);
+    redirect("/dashboard?error=stock-save-failed");
+  }
+
+  await supabase.from("stock_update_history").insert({
+    pharmacy_id: pharmacyId,
+    medicine_id: medicine.id,
+    new_status: parsed.data.status,
+    note: "Initial stock status",
+    changed_by: user.id
+  });
+  revalidatePath("/dashboard");
+  revalidatePath("/");
+  redirect("/dashboard?success=medicine-added");
+}
+
+export async function updateMedicineStock(formData: FormData) {
+  const { supabase, user } = await getOwnerContext();
+  const medicineId = String(formData.get("medicine_id") ?? "");
+  const nextStatus = formData.get("status");
+  if (!z.string().uuid().safeParse(medicineId).success ||
+      !z.enum(["in_stock", "low_stock", "out_of_stock", "unknown"]).safeParse(nextStatus).success) {
+    redirect("/dashboard?error=invalid-stock");
+  }
+
+  const { data: medicine } = await supabase.from("medicines")
+    .select("id,pharmacy_id").eq("id", medicineId).maybeSingle();
+  if (!medicine) redirect("/dashboard?error=medicine-not-found");
+
+  const { data: pharmacy } = await supabase.from("pharmacies")
+    .select("id").eq("id", medicine.pharmacy_id).eq("owner_user_id", user.id).maybeSingle();
+  if (!pharmacy) redirect("/dashboard?error=not-authorized");
+
+  const { data: previous } = await supabase.from("medicine_stock")
+    .select("status").eq("medicine_id", medicineId).maybeSingle();
+
+  const { error } = await supabase.from("medicine_stock").upsert({
+    medicine_id: medicineId,
+    status: nextStatus,
+    updated_by: user.id,
+    last_updated_at: new Date().toISOString()
+  }, { onConflict: "medicine_id" });
+  if (error) redirect("/dashboard?error=stock-update-failed");
+
+  await supabase.from("stock_update_history").insert({
+    pharmacy_id: medicine.pharmacy_id,
+    medicine_id: medicineId,
+    previous_status: previous?.status ?? null,
+    new_status: nextStatus,
+    changed_by: user.id
+  });
+
+  revalidatePath("/dashboard");
+  revalidatePath("/");
+  redirect("/dashboard?success=stock-updated");
+}
+
+export async function deleteMedicine(formData: FormData) {
+  const { supabase, user } = await getOwnerContext();
+  const medicineId = String(formData.get("medicine_id") ?? "");
+  if (!z.string().uuid().safeParse(medicineId).success) redirect("/dashboard?error=invalid-medicine");
+
+  const { data: medicine } = await supabase.from("medicines")
+    .select("id,pharmacy_id").eq("id", medicineId).maybeSingle();
+  if (!medicine) redirect("/dashboard?error=medicine-not-found");
+
+  const { data: pharmacy } = await supabase.from("pharmacies")
+    .select("id").eq("id", medicine.pharmacy_id).eq("owner_user_id", user.id).maybeSingle();
+  if (!pharmacy) redirect("/dashboard?error=not-authorized");
+
+  const { error } = await supabase.from("medicines").delete().eq("id", medicineId).eq("pharmacy_id", pharmacy.id);
+  if (error) redirect("/dashboard?error=medicine-delete-failed");
+
+  revalidatePath("/dashboard");
+  revalidatePath("/");
+  redirect("/dashboard?success=medicine-deleted");
+}
