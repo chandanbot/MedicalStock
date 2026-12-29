@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { ArrowRight, Clock3, MapPin, Phone, ShieldCheck, Stethoscope, Pill, HeartPulse, UserRound, ChevronRight } from "lucide-react";
+import { ArrowRight, Clock3, MapPin, Phone, ShieldCheck, Pill, HeartPulse, UserRound, ChevronRight } from "lucide-react";
 
 type PublicPharmacy = {
   id: string; name: string; display_name: string | null; slug: string; logo_url: string | null; banner_url: string | null; shop_number: string | null; street_area: string | null; district: string | null; weekly_off: string | null; address: string | null; city: string | null;
