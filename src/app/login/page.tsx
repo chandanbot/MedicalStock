@@ -58,7 +58,7 @@ export default function LoginPage() {
 
   return <main className="section soft" style={{minHeight:"100vh"}}>
     <div className="container" style={{maxWidth:480}}>
-      <a className="brand" href="/"><span className="mark">✚</span>MedicalStock</a>
+      <a className="brand" href="/"><span className="mark">✚</span>Medical Store</a>
       <section className="contact" style={{marginTop:28}}>
         <h1 style={{fontSize:32,marginTop:0}}>{mode === "login" ? "Owner login" : "Create owner account"}</h1>
         <p>Sign in to manage your pharmacy website and medicine listings.</p>
