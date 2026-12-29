@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, Pill, Plus } from "lucide-react";
+import PublicImage from "@/components/public-image";
 import type { PublicPharmacy } from "@/lib/public-pharmacy";
 
 const links = [
@@ -19,7 +20,7 @@ export default function PublicSiteNav({ pharmacy, active }: { pharmacy: PublicPh
       <div className="site-container header-inner">
         <Link href="/" className="site-brand" aria-label={name || "Pharmacy profile setup"} onClick={() => setOpen(false)}>
           <span className="brand-symbol">
-            {pharmacy?.logo_url ? <img src={pharmacy.logo_url} alt="" className="public-store-logo" /> : <><Pill size={23} strokeWidth={2.1} /><Plus className="brand-plus" size={12} strokeWidth={3} /></>}
+            {pharmacy?.logo_url ? <PublicImage src={pharmacy.logo_url} alt="Pharmacy logo" className="public-store-logo" fallbackClassName="brand-image-fallback" /> : <><Pill size={23} strokeWidth={2.1} /><Plus className="brand-plus" size={12} strokeWidth={3} /></>}
           </span>
           <span className="brand-copy">
             <strong>{name || "Pharmacy profile setup"}</strong>
