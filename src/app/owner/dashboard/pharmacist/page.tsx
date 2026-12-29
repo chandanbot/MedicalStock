@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ArrowLeft, LayoutDashboard, LogOut, Pill, ShieldCheck, Store, UserRound, Stethoscope, Boxes } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, LogOut, Pill, ShieldCheck, Store, UserRound, Stethoscope, Boxes , QrCode} from "lucide-react";
 import PharmacistManagement from "./pharmacist-management";
 
 export default async function RegisteredPharmacistPage() {
@@ -27,7 +27,7 @@ export default async function RegisteredPharmacistPage() {
         <Link href="/owner/dashboard"><LayoutDashboard size={18}/> Overview</Link>
         <Link href="/owner/dashboard/profile"><Store size={18}/> Medical Store Profile</Link>
         <Link className="active" href="/owner/dashboard/pharmacist"><Stethoscope size={18}/> Registered Pharmacist</Link>
-        <Link href="/owner/dashboard/medicines"><Pill size={18}/> Medicine Management</Link><Link href="/owner/dashboard/stock"><Boxes size={18}/> Stock Management</Link><Link href="/dashboard"><Pill size={18}/> Store management</Link>
+        <Link href="/owner/dashboard/medicines"><Pill size={18}/> Medicine Management</Link><Link href="/owner/dashboard/stock"><Boxes size={18}/> Stock Management</Link><Link href="/owner/dashboard/qr-code"><QrCode size={18}/> QR Code</Link><Link href="/dashboard"><Pill size={18}/> Store management</Link>
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-security"><ShieldCheck size={18}/><span><b>Protected workspace</b><small>Signed in as owner</small></span></div>
