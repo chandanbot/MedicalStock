@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import MedicineSearch from "./medicine-search";
 
@@ -36,7 +37,7 @@ export default async function PublicPharmacyPage({ params }: PageProps) {
 
   return <>
     <header><div className="container nav">
-      <a className="brand" href="/"><span className="mark">✚</span>MedicalStock</a>
+      <Link className="brand" href="/"><span className="mark">✚</span>MedicalStock</Link>
       <a className="secondary" href="#contact">Contact store</a>
     </div></header>
     <main>
@@ -52,7 +53,7 @@ export default async function PublicPharmacyPage({ params }: PageProps) {
       </div></section>
       {pharmacists?.length ? <section className="section soft" id="pharmacists"><div className="container"><div className="heading"><h2>Pharmacist information</h2><p>Public details provided by the pharmacy. Confirm availability directly with the store.</p></div><div className="cards">{pharmacists.map(person=><article className="card" key={person.id}>{person.photo_url ? <img src={person.photo_url} alt={person.full_name} style={{width:76,height:76,borderRadius:"50%",objectFit:"cover"}}/> : <div className="symbol">👨‍⚕️</div>}<h3>{person.full_name}</h3><p>{[person.qualification,person.registration_number && `Registration: ${person.registration_number}`,person.council_name].filter(Boolean).join(" · ") || "Professional details not provided"}</p>{person.availability_note && <p>{person.availability_note}</p>}</article>)}</div><p style={{fontSize:12,color:"#66756e"}}>These details are supplied by the pharmacy and have not been independently verified by MedicalStock.</p></div></section> : null}
       <section className="section" id="medicines"><div className="container">
-        <div className="heading"><h2>Medicine availability</h2><p>Search the store's public medicine catalogue. Availability can change; contact the pharmacy before visiting.</p></div>
+        <div className="heading"><h2>Medicine availability</h2><p>Search the store&apos;s public medicine catalogue. Availability can change; contact the pharmacy before visiting.</p></div>
         <MedicineSearch medicines={(medicines ?? []).map(item => {
           const stock = Array.isArray(item.medicine_stock) ? item.medicine_stock[0] : item.medicine_stock;
           return { id:item.id,name:item.name,brand:item.brand_name,generic:item.generic_name,strength:item.strength,form:item.dosage_form,category:item.category,status:stock?.status ?? "unknown" };
