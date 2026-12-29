@@ -17,6 +17,7 @@ export default function PublicSiteShell({ pharmacy, active, children }: { pharma
   const base = getPublicSiteUrl();
   const hasLocation = Boolean(pharmacy?.google_maps_url || address);
   const directions = pharmacy?.google_maps_url || (address ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address) : "");
+  const hasHours = Boolean(pharmacy?.opening_hours?.opening_time || pharmacy?.opening_hours?.closing_time);
   const structuredData = pharmacy ? { "@context": "https://schema.org", "@type": "Pharmacy", "name": name, "url": base?.toString(), "telephone": pharmacy.phone || undefined, "image": pharmacy.banner_url || pharmacy.logo_url || undefined, "address": address ? { "@type": "PostalAddress", "streetAddress": [pharmacy.shop_number, pharmacy.address, pharmacy.street_area].filter(Boolean).join(", "), "addressLocality": pharmacy.city || pharmacy.district || undefined, "addressRegion": pharmacy.state || undefined, "postalCode": pharmacy.postal_code || undefined, "addressCountry": "IN" } : undefined } : null;
   return (
     <main className="public-site">
@@ -34,13 +35,14 @@ export default function PublicSiteShell({ pharmacy, active, children }: { pharma
             {!pharmacy && <span className="footer-setup-note">Store details will appear after the owner publishes the pharmacy profile.</span>}
           </div>
           <div><h3>Explore</h3><div className="footer-links">{mainLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div></div>
-          <div><h3>Pharmacy information</h3><div className="footer-links">{infoLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div><h3 className="footer-subheading">Legal</h3><div className="footer-links">{legalLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div></div>
-          <div><h3>Visit the pharmacy</h3>
-            <p><MapPin size={16} />{address || "Store address will be available after profile publication."}</p>
-            <p><Phone size={16} />{pharmacy?.phone || "Contact information is not available yet."}</p>
-            <p><Clock3 size={16} />{pharmacy?.opening_hours && (pharmacy.opening_hours.opening_time || pharmacy.opening_hours.closing_time) ? openingHours(pharmacy) : "Store timings have not been published yet."}</p>
-            {hasLocation && directions && <a className="footer-directions" href={directions} target="_blank" rel="noreferrer">View location <ArrowUpRight size={14} /></a>}
-          </div>
+          <div><h3>Pharmacy information</h3><div className="footer-links">{infoLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div></div>
+          <div><h3>Legal information</h3><div className="footer-links">{legalLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</div></div>
+        </div>
+        <div className="site-container footer-visit-strip">
+          <div><MapPin size={16} /><span><b>Address</b>{address || "Store address will be available after profile publication."}</span></div>
+          <div><Phone size={16} /><span><b>Phone</b>{pharmacy?.phone || "Contact information is not available yet."}</span></div>
+          <div><Clock3 size={16} /><span><b>Opening hours</b>{hasHours ? openingHours(pharmacy) : "Store timings have not been published yet."}</span></div>
+          {hasLocation && directions && <a href={directions} target="_blank" rel="noreferrer">View location <ArrowUpRight size={14} /></a>}
         </div>
         <div className="site-container footer-bottom"><span>© {new Date().getFullYear()} {name}. All rights reserved.</span><Link href="/owner/login">Pharmacy owner login <ArrowUpRight size={13} /></Link></div>
         <div className="footer-disclaimer"><ShieldCheck size={14} /> Medicine availability can change. Contact the pharmacy to confirm stock before visiting. Website information is not a substitute for professional medical advice.</div>
