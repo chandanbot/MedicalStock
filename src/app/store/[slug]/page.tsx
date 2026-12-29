@@ -17,6 +17,10 @@ export default async function PublicPharmacyPage({ params }: PageProps) {
 
   if (!pharmacy) notFound();
 
+  const { data: pharmacists } = await supabase.from("pharmacists")
+    .select("id,full_name,qualification,registration_number,council_name,photo_url,availability_note")
+    .eq("pharmacy_id", pharmacy.id).eq("is_profile_public", true).order("full_name");
+
   const { data: medicines } = await supabase
     .from("medicines")
     .select("id,name,brand_name,generic_name,strength,dosage_form,category,medicine_stock(status,last_updated_at)")
@@ -46,6 +50,7 @@ export default async function PublicPharmacyPage({ params }: PageProps) {
           {pharmacy.phone && <p style={{marginTop:12}}>Phone: {pharmacy.phone}</p>}
         </aside>
       </div></section>
+      {pharmacists?.length ? <section className="section soft" id="pharmacists"><div className="container"><div className="heading"><h2>Pharmacist information</h2><p>Public details provided by the pharmacy. Confirm availability directly with the store.</p></div><div className="cards">{pharmacists.map(person=><article className="card" key={person.id}>{person.photo_url ? <img src={person.photo_url} alt={person.full_name} style={{width:76,height:76,borderRadius:"50%",objectFit:"cover"}}/> : <div className="symbol">👨‍⚕️</div>}<h3>{person.full_name}</h3><p>{[person.qualification,person.registration_number && `Registration: ${person.registration_number}`,person.council_name].filter(Boolean).join(" · ") || "Professional details not provided"}</p>{person.availability_note && <p>{person.availability_note}</p>}</article>)}</div><p style={{fontSize:12,color:"#66756e"}}>These details are supplied by the pharmacy and have not been independently verified by MedicalStock.</p></div></section> : null}
       <section className="section" id="medicines"><div className="container">
         <div className="heading"><h2>Medicine availability</h2><p>Search the store's public medicine catalogue. Availability can change; contact the pharmacy before visiting.</p></div>
         <MedicineSearch medicines={(medicines ?? []).map(item => {
