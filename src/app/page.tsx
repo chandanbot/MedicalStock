@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Clock3, MapPin, Phone, ShieldCheck, Stethoscope, Pill, FileCheck2, CalendarDays, ClipboardList, HeartPulse, Store, Navigation } from "lucide-react";
 import PublicSiteShell from "@/components/public-site-shell";
+import PublicImage from "@/components/public-image";
 import { getPublicPharmacy, getPublicPharmacists, getLatestPublishedMedicines, getPublicLicence, openingHours, pharmacyAddress, pharmacyName } from "@/lib/public-pharmacy";
 import { publicPageMetadata } from "@/lib/seo";
 
@@ -32,7 +33,7 @@ export default async function HomePage() {
         </div>
         <div className="hero-visual" aria-label="Pharmacy">
           {pharmacy?.banner_url
-            ? <img src={pharmacy.banner_url} alt={name + " pharmacy"} fetchPriority="high" decoding="async" className="public-store-banner" />
+            ? <PublicImage src={pharmacy.banner_url} alt={name + " pharmacy"} className="public-store-banner" fallbackClassName="pharmacy-hero-illustration" />
             : <div className="pharmacy-hero-illustration"><div className="hero-image-topline"><span>CARE, CLOSE TO HOME</span><span><PlusIcon /></span></div><div className="hero-pharmacy-window"><div className="hero-window-cross">+</div><div className="hero-window-lines"><i /><i /><i /></div></div><div className="hero-product-row"><span><Pill /></span><span><HeartPulse /></span><span><ShieldCheck /></span></div><div className="hero-illustration-caption"><b>Here for your everyday health.</b><small>LOCAL PHARMACY · PERSONAL CARE</small></div><div className="hero-orbit hero-orbit-one" /><div className="hero-orbit hero-orbit-two" /></div>}
         </div>
       </div>
@@ -48,7 +49,7 @@ export default async function HomePage() {
 
     <section className="public-section overview-section">
       <div className="site-container overview-layout">
-        <div className="overview-copy"><span className="section-eyebrow">A LITTLE ABOUT US</span><h2>{pharmacy?.display_name || pharmacy?.name || "Your neighbourhood pharmacy"}</h2><p>{pharmacy?.store_description || pharmacy?.public_description || "The pharmacy profile is being prepared. Published store information, timings and contact details will appear here once the owner completes the profile."}</p><Link href="/about" className="inline-link">Explore About Pharmacy <ArrowRight size={16} /></Link></div>
+        <div className="overview-copy"><span className="section-eyebrow">A LITTLE ABOUT US</span><h2>{pharmacy?.display_name || pharmacy?.name || "Pharmacy profile is being prepared"}</h2><p>{pharmacy?.store_description || pharmacy?.public_description || "The pharmacy profile is being prepared. Published store information, timings and contact details will appear here once the owner completes the profile."}</p><Link href="/about" className="inline-link">Explore About Pharmacy <ArrowRight size={16} /></Link></div>
         <div className="overview-facts">
           <div><MapPin /><span><b>Store address</b><small>{address || "Address not published"}</small></span></div>
           <div><Clock3 /><span><b>Opening hours</b><small>{hasHours ? openingHours(pharmacy) : "Store timings have not been published yet."}</small></span></div>
@@ -61,7 +62,7 @@ export default async function HomePage() {
       <div className="site-container">
         <div className="section-heading-row"><div><span className="section-eyebrow">PROFESSIONAL CARE</span><h2>Meet the registered pharmacist</h2><p>Public professional details are shown only when approved for display.</p></div><Link href="/pharmacist" className="inline-link">View pharmacist profile <ArrowRight size={16} /></Link></div>
         {pharmacist ? <article className="pharmacist-feature">
-          {pharmacist.photo_url ? <img src={pharmacist.photo_url} alt={pharmacist.full_name} loading="lazy" decoding="async" /> : <div className="pharmacist-feature-placeholder"><Stethoscope size={42} /></div>}
+          {pharmacist.photo_url ? <PublicImage src={pharmacist.photo_url} alt={pharmacist.full_name} className="pharmacist-feature-photo" fallbackClassName="pharmacist-feature-placeholder" kind="person" /> : <div className="pharmacist-feature-placeholder"><Stethoscope size={42} /></div>}
           <div><span className="verified-label"><ShieldCheck size={14} /> Public verified profile</span><h3>{pharmacist.full_name}</h3><p>{pharmacist.qualification || "Qualification not published"}</p><dl><div><dt>Registration number</dt><dd>{pharmacist.registration_number || "Not published"}</dd></div><div><dt>Registration council</dt><dd>{pharmacist.registration_council || pharmacist.council_name || "Not published"}</dd></div></dl><Link href="/pharmacist" className="button-outline">View Pharmacist Profile <ArrowRight size={15} /></Link></div>
         </article> : <div className="public-empty"><Stethoscope /><h3>Pharmacist profile not published yet</h3><p>Approved professional details will appear here when the pharmacy publishes a verified profile.</p><Link href="/pharmacist" className="inline-link">Pharmacist information <ArrowRight size={15} /></Link></div>}
       </div>
