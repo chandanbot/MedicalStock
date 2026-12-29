@@ -286,3 +286,56 @@ header { border-bottom: 1px solid var(--line); background: rgba(255,255,255,.94)
 
 .public-store-logo{width:100%;height:100%;object-fit:contain;border-radius:10px}
 .public-store-banner{position:relative;z-index:2;width:100%;height:100%;max-height:350px;object-fit:cover;border-radius:18px;box-shadow:0 18px 45px #164d3018}
+
+/* Registered pharmacist management */
+.pharmacist-management{margin-top:24px}
+.pharmacist-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.pharmacist-toolbar h2{margin:5px 0;font-size:24px;color:#173d2d}
+.pharmacist-toolbar p{margin:0;color:#708078;font-size:12px}
+.pharmacist-toolbar .button-primary,.pharmacist-form .button-primary,.pharmacist-empty .button-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pharmacist-message{display:flex;align-items:center;gap:9px;padding:12px 14px;border-radius:10px;margin:14px 0;font-size:12px}
+.pharmacist-message.success{background:#eaf7ee;color:#17643f}.pharmacist-message.error{background:#fff0ee;color:#a3382b}
+.pharmacist-form{background:#fff;border:1px solid #e0ebe4;border-radius:15px;padding:22px;margin:18px 0 25px;box-shadow:0 12px 35px #164d3009}
+.pharmacist-form-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.pharmacist-form-heading h3{margin:4px 0 0;color:#173d2d;font-size:20px}
+.pharmacist-completion{background:#f6faf7;border:1px solid #e5eee8;border-radius:10px;padding:12px 14px;margin-bottom:18px}
+.pharmacist-completion>div{display:flex;justify-content:space-between;color:#5f7668;font-size:11px;margin-bottom:8px}
+.pharmacist-progress{height:6px;display:block;background:#e2ece5;border-radius:10px;overflow:hidden}.pharmacist-progress i{height:100%;display:block;background:#0a9464;border-radius:10px}
+.pharmacist-form-section{padding:19px 0;border-top:1px solid #edf2ee}
+.pharmacist-form-section h4{margin:0 0 15px;color:#214b37;font-size:14px}
+.pharmacist-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.pharmacist-field{display:flex;flex-direction:column;gap:7px;color:#435b4c;font-size:11px;font-weight:700}
+.pharmacist-field input,.pharmacist-field select{width:100%;min-width:0;border:1px solid #dce8e0;border-radius:8px;background:#fff;padding:11px 12px;color:#20372b;font-size:12px;outline:none}
+.pharmacist-field input:focus,.pharmacist-field select:focus{border-color:#0a9464;box-shadow:0 0 0 3px #0a946411}
+.pharmacist-field i{font-style:normal;color:#d35c4c}
+.pharmacist-file-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.pharmacist-file{min-height:115px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px;border:1px dashed #b9d6c3;border-radius:11px;background:#f8fcf9;color:#087a55;font-size:11px;cursor:pointer}
+.pharmacist-file svg{width:21px;height:21px}.pharmacist-file small{font-size:10px;color:#788980;font-weight:500}.pharmacist-file input{max-width:100%;font-size:10px;color:#65786c}
+.pharmacist-file img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #dfeae2}
+.pharmacist-verification{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px}.pharmacist-verification p{margin:0;color:#718078;font-size:11px}
+.verification-pill{display:inline-flex;align-items:center;border-radius:30px;padding:5px 9px;background:#fff5df;color:#98621b;font-size:10px;font-weight:800;text-transform:capitalize}
+.verification-pill.verified{background:#e8f6ed;color:#17643f}.verification-pill.rejected{background:#fff0ee;color:#a3382b}
+.pharmacist-public-toggle{display:flex;align-items:flex-start;gap:9px;margin-top:15px;color:#526b5c;font-size:11px;line-height:1.6}.pharmacist-public-toggle input{margin-top:2px;accent-color:#07875b}
+.pharmacist-form-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #edf2ee;color:#687c70;font-size:11px}
+.pharmacist-form-footer>span{display:flex;align-items:center;gap:7px}.pharmacist-form-footer>span svg{color:#b47b2d;flex:none}
+.pharmacist-form-footer button:disabled{opacity:.65;cursor:wait}
+.pharmacist-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pharmacist-admin-card{display:flex;align-items:center;gap:13px;padding:15px;background:#fff;border:1px solid #e3ece6;border-radius:13px;min-width:0}
+.pharmacist-admin-photo{width:66px;height:66px;flex:none;border-radius:12px;object-fit:cover;background:#f0f7f2}
+.pharmacist-admin-photo.placeholder{display:flex;align-items:center;justify-content:center;color:#7b9a87}
+.pharmacist-admin-info{flex:1;min-width:0}.pharmacist-admin-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pharmacist-admin-title h3{margin:0;color:#1d4230;font-size:14px}.pharmacist-admin-info p{margin:6px 0;color:#66796d;font-size:11px;overflow-wrap:anywhere}
+.pharmacist-admin-info>small{color:#849188;font-size:10px;text-transform:capitalize}
+.pharmacist-admin-actions{display:flex;gap:7px;flex-wrap:wrap}.pharmacist-admin-actions button{display:inline-flex;align-items:center;gap:5px;font-size:10px}
+.pharmacist-admin-actions .danger{color:#a3382b}
+.pharmacist-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;padding:35px 20px;background:#fff;border:1px dashed #c9dbce;border-radius:14px;color:#63806e}
+.pharmacist-empty h3{margin:3px 0;color:#254a35;font-size:16px}.pharmacist-empty p{max-width:430px;margin:0 0 8px;color:#75857b;font-size:12px;line-height:1.7}
+.public-pharmacist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:17px;margin-top:22px}
+.public-pharmacist-card{display:flex;gap:16px;align-items:flex-start;padding:18px;background:#fff;border:1px solid #e3ece6;border-radius:14px;box-shadow:0 12px 32px #164d3008}
+.public-pharmacist-photo{width:88px;height:100px;flex:none;object-fit:cover;border-radius:11px;background:#eff7f1}
+.public-pharmacist-photo.placeholder{display:flex;align-items:center;justify-content:center;color:#789783}
+.public-pharmacist-details{min-width:0}.public-verified{display:inline-flex;align-items:center;gap:5px;color:#16734e;font-size:10px;font-weight:800}
+.public-pharmacist-details h3{margin:6px 0 3px;color:#1d4230;font-size:16px}.public-pharmacist-details p{margin:5px 0;color:#617469;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.public-pharmacist-details .public-pharmacist-qualification{color:#286044;font-weight:700}
+@media(max-width:760px){.pharmacist-card-grid{grid-template-columns:1fr}.pharmacist-admin-card{flex-wrap:wrap}.pharmacist-admin-actions{width:100%;justify-content:flex-end}}
+@media(max-width:600px){.pharmacist-form{padding:15px}.pharmacist-fields,.pharmacist-file-grid{grid-template-columns:1fr}.pharmacist-toolbar{align-items:flex-start}.pharmacist-form-footer{align-items:stretch;flex-direction:column}.pharmacist-form-footer button{width:100%}.public-pharmacist-card{padding:14px}.public-pharmacist-photo{width:72px;height:84px}}
