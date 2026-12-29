@@ -7,7 +7,7 @@ import { getPublicSiteUrl } from "@/lib/seo";
 import PublicSiteNav from "./public-site-nav";
 import PublicImage from "@/components/public-image";
 
-const mainLinks = [{ href: "/", label: "Home" }, { href: "/about", label: "About Pharmacy" }, { href: "/pharmacist", label: "Pharmacist" }, { href: "/medicines", label: "Medicines" }];
+const mainLinks = [{ href: "/", label: "Home" }, { href: "/about", label: "About Pharmacy" }, { href: "/pharmacist", label: "Pharmacist" }, { href: "/medicines", label: "Medicines" }, { href: "/cart", label: "Shopping Cart" }];
 const infoLinks = [{ href: "/licence", label: "Drug Licence" }, { href: "/stock-updates", label: "Stock Updates" }, { href: "/contact", label: "Contact" }];
 const legalLinks = [{ href: "/privacy-policy", label: "Privacy Policy" }, { href: "/terms-and-conditions", label: "Terms and Conditions" }, { href: "/disclaimer", label: "Medical Disclaimer" }];
 
