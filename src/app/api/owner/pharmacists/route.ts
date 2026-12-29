@@ -11,6 +11,21 @@ const allowedFields = new Set([
 ]);
 const privatePathFields = ["registration_certificate_path","qualification_certificate_path"] as const;
 
+export async function GET(request: Request) {
+  const supabase = await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  const pharmacyId = new URL(request.url).searchParams.get("pharmacyId");
+  if (!pharmacyId) return NextResponse.json({ error: "Pharmacy is required." }, { status: 400 });
+  const { data: pharmacy } = await supabase.from("pharmacies").select("id")
+    .eq("id", pharmacyId).eq("owner_user_id", user.id).maybeSingle();
+  if (!pharmacy) return NextResponse.json({ error: "Not authorised." }, { status: 403 });
+  const { data, error: listError } = await supabase.from("pharmacists").select("*")
+    .eq("pharmacy_id", pharmacy.id).order("full_name");
+  if (listError) return NextResponse.json({ error: listError.message }, { status: 400 });
+  return NextResponse.json({ pharmacists: data ?? [] });
+}
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
