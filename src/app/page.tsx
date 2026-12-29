@@ -42,22 +42,21 @@ export default async function HomePage() {
 
   return <main>
     <header className="public-header"><div className="site-container header-inner">
-      <Link href="/" className="site-brand"><span className="brand-symbol"><Pill size={22}/></span><span>Medical<span>Stock</span><small>YOUR LOCAL PHARMACY</small></span></Link>
+      <Link href="/" className="site-brand"><span className="brand-symbol">{firstPharmacy?.logo_url ? <img src={firstPharmacy.logo_url} alt="" className="public-store-logo"/> : <Pill size={22}/>}</span><span>Medical<span>Stock</span><small>YOUR LOCAL PHARMACY</small></span></Link>
       <nav className="public-nav" aria-label="Main navigation"><Link href="/">Home</Link><Link href="#about">About Pharmacy</Link><Link href="#pharmacist">Pharmacist</Link><Link href="#stock">Medicine Stock</Link><Link href="#contact">Contact</Link></nav>
       <Link href="/owner/login" className="header-owner">Owner Login <ArrowRight size={15}/></Link>
     </div></header>
 
     <section className="pharmacy-hero"><div className="site-container hero-layout">
-      <div className="hero-content"><span className="eyebrow"><i/> VERIFIED PUBLIC PHARMACY INFORMATION</span><h1>{firstPharmacy ? <>Care for your health.<br/><em>{{firstPharmacy.display_name || firstPharmacy.name}</em></> : <>Care for your health.<br/><em>Close to home.</em></>}</h1>
+      <div className="hero-content"><span className="eyebrow"><i/> PUBLISHED PHARMACY INFORMATION</span><h1>{firstPharmacy ? <>Care for your health.<br/><em>{firstPharmacy.display_name || firstPharmacy.name}</em></> : <>Care for your health.<br/><em>Close to home.</em></>}</h1>
         <p className="hero-description">{firstPharmacy?.store_description || firstPharmacy?.public_description || "Find pharmacy information, public pharmacist profiles and listed medicine information shared by participating stores."}</p>
         <div className="hero-buttons"><Link href="#stock" className="button-primary">Explore medicine stock <ArrowRight size={17}/></Link><Link href="#contact" className="button-outline">Contact pharmacy</Link></div>
         <div className="hero-assurances"><span><ShieldCheck size={17}/> Public store information</span><span><HeartPulse size={17}/> Confirm availability directly</span></div>
       </div>
-      <div className="hero-visual" aria-label="Decorative pharmacy illustration"><div className="hero-circle circle-large"/><div className="hero-circle circle-small"/><div className="hero-cross">✚</div>
+      <div className="hero-visual" aria-label="Pharmacy store banner">{firstPharmacy?.banner_url ? <img src={firstPharmacy.banner_url} alt="" className="public-store-banner"/> : <><div className="hero-circle circle-large"/><div className="hero-circle circle-small"/><div className="hero-cross">✚</div>
         <div className="hero-card-product product-carton"><Pill size={37}/><b>HEALTH<br/>ESSENTIALS</b><small>PHARMACY CARE</small></div>
         <div className="hero-card-product product-bottle"><span>VITA</span><small>WELLNESS</small></div><div className="hero-card-product product-pack"><b>ORS</b><small>HYDRATION</small></div>
-        <div className="hero-sticker"><HeartPulse size={19}/><b>Your health<br/>matters</b></div>
-      </div>
+        <div className="hero-sticker"><HeartPulse size={19}/><b>Your health<br/>matters</b></div></>}</div>
     </div></section>
 
     <section className="quick-info"><div className="site-container quick-info-grid">
@@ -69,7 +68,7 @@ export default async function HomePage() {
     <section className="public-section" id="about"><div className="site-container about-layout">
       <div className="section-copy"><span className="section-eyebrow">ABOUT THE PHARMACY</span><h2>{firstPharmacy?.display_name || firstPharmacy?.name || "Your neighbourhood health partner."}</h2>
         <p>{firstPharmacy?.store_description || firstPharmacy?.public_description || "Store information will appear here when a pharmacy owner publishes a public profile."}</p>
-        <p className="placeholder-note">{firstPharmacy ? "Only information from a published pharmacy profile is displayed." : "No approved public pharmacy profile is available yet."}</p>
+        <p className="placeholder-note">{firstPharmacy ? "Only information from a published pharmacy profile is displayed." : "No published public pharmacy profile is available yet."}</p>
         {firstPharmacy && <Link href={`/store/${firstPharmacy.slug}`} className="inline-link">View pharmacy page <ArrowRight size={16}/></Link>}
       </div>
       <div className="about-feature-list"><article><span><Pill/></span><div><h3>Medicine information</h3><p>Only listed catalogue items from published pharmacies appear here.</p></div></article><article><span><UserRound/></span><div><h3>Public pharmacist profiles</h3><p>Pharmacist details appear only when the pharmacy owner makes the profile public.</p></div></article><article><span><ShieldCheck/></span><div><h3>Store information</h3><p>Private records and licence documents are not displayed on public pages.</p></div></article></div>
