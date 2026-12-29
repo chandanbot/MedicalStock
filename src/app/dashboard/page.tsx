@@ -44,7 +44,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
 
   const { data: pharmacy } = await supabase
     .from("pharmacies")
-    .select("id,name,slug,is_published,phone,address,city,state,postal_code")
+    .select("id,name,slug,is_published,phone,whatsapp,address,city,state,postal_code,public_description")
     .eq("owner_user_id", user.id)
     .maybeSingle();
 
@@ -102,12 +102,12 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
             <label>Store name *<input name="name" required minLength={2} maxLength={120} defaultValue={pharmacy.name} style={inputStyle}/></label>
             <label>Website URL name *<input name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" minLength={3} maxLength={60} defaultValue={pharmacy.slug} style={inputStyle}/></label>
             <label>Phone number<input name="phone" maxLength={30} defaultValue={pharmacy.phone ?? ""} style={inputStyle}/></label>
-            <label>WhatsApp number<input name="whatsapp" maxLength={30} placeholder="Country code + number" style={inputStyle}/></label>
+            <label>WhatsApp number<input name="whatsapp" maxLength={30} defaultValue={pharmacy.whatsapp ?? ""} placeholder="Country code + number" style={inputStyle}/></label>
             <label>Address<input name="address" maxLength={300} defaultValue={pharmacy.address ?? ""} style={inputStyle}/></label>
             <label>City<input name="city" maxLength={100} defaultValue={pharmacy.city ?? ""} style={inputStyle}/></label>
             <label>State<input name="state" maxLength={100} defaultValue={pharmacy.state ?? "Uttar Pradesh"} style={inputStyle}/></label>
             <label>PIN code<input name="postal_code" maxLength={12} defaultValue={pharmacy.postal_code ?? ""} style={inputStyle}/></label>
-            <label style={{ gridColumn: "1 / -1" }}>Public description<textarea name="public_description" maxLength={1000} rows={3} placeholder="Short description of your pharmacy" style={inputStyle}/></label>
+            <label style={{ gridColumn: "1 / -1" }}>Public description<textarea name="public_description" maxLength={1000} rows={3} defaultValue={pharmacy.public_description ?? ""} placeholder="Short description of your pharmacy" style={inputStyle}/></label>
             <div style={{ gridColumn: "1 / -1" }}><button className="btn" type="submit">Save store details</button></div>
           </form>
           <p style={{fontSize:12,marginTop:14}}>Public page URL: <strong>/store/{pharmacy.slug}</strong>. It will become visible only after the store is published.</p>
