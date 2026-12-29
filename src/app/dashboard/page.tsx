@@ -68,7 +68,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
   return <main className="section soft" style={{ minHeight: "100vh" }}>
     <div className="container">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-        <a className="brand" href="/"><span className="mark">✚</span>Medical Stock</a>
+        <Link className="brand" href="/"><span className="mark">✚</span>Medical Stock</Link>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ color: "#66756e", fontSize: 13 }}>{user.email}</span>
           <form action="/auth/signout" method="post"><button className="secondary">Sign out</button></form>
