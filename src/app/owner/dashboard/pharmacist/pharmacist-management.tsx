@@ -56,6 +56,7 @@ export default function PharmacistManagement({pharmacyId,initialPharmacists}:{ph
     setEditing(person);
     const next={...blank} as FormValues;
     (Object.keys(blank) as (keyof FormValues)[]).forEach(key=>{(next as Record<string,unknown>)[key]=person[key] ?? blank[key];});
+    next.registration_council=person.registration_council||person.council_name||"";
     setValues(next);setPhotoFile(null);setRegistrationFile(null);setQualificationFile(null);setPhotoPreview(person.photo_url??"");setMessage("");setShowForm(true);
   }
   function handleFile(event:ChangeEvent<HTMLInputElement>,kind:"photo"|"registration"|"qualification"){
@@ -94,12 +95,11 @@ export default function PharmacistManagement({pharmacyId,initialPharmacists}:{ph
     setBusy(true);
     try{
       const profile:Record<string,unknown>={...values};
+      const uploadKey=editing?.id??crypto.randomUUID();
+      if(photoFile)profile.photo_url=await upload("pharmacy-public-assets",`${pharmacyId}/pharmacists/${uploadKey}/photo/${crypto.randomUUID()}`,photoFile);
+      if(registrationFile)profile.registration_certificate_path=await upload("pharmacist-private-documents",`${pharmacyId}/pharmacists/${uploadKey}/registration/${crypto.randomUUID()}`,registrationFile);
+      if(qualificationFile)profile.qualification_certificate_path=await upload("pharmacist-private-documents",`${pharmacyId}/pharmacists/${uploadKey}/qualification/${crypto.randomUUID()}`,qualificationFile);
       const id=await post(profile,editing?.id);
-      const uploads:Record<string,unknown>={};
-      if(photoFile)uploads.photo_url=await upload("pharmacy-public-assets",`${pharmacyId}/pharmacists/${id}/photo/${crypto.randomUUID()}`,photoFile);
-      if(registrationFile)uploads.registration_certificate_path=await upload("pharmacist-private-documents",`${pharmacyId}/pharmacists/${id}/registration/${crypto.randomUUID()}`,registrationFile);
-      if(qualificationFile)uploads.qualification_certificate_path=await upload("pharmacist-private-documents",`${pharmacyId}/pharmacists/${id}/qualification/${crypto.randomUUID()}`,qualificationFile);
-      if(Object.keys(uploads).length)await post(uploads,id);
       setMessage("Pharmacist profile saved. Verification remains pending until an authorised reviewer updates it.");
       setMessageType("success");setShowForm(false);setEditing(null);setPhotoFile(null);setRegistrationFile(null);setQualificationFile(null);
       const refresh=await fetch("/api/owner/pharmacists?pharmacyId="+encodeURIComponent(pharmacyId));
