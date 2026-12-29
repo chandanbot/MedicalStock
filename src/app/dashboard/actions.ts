@@ -126,10 +126,11 @@ export async function updateMedicineStock(formData: FormData) {
   const { supabase, user } = await getOwnerContext();
   const medicineId = String(formData.get("medicine_id") ?? "");
   const nextStatus = formData.get("status");
-  if (!z.string().uuid().safeParse(medicineId).success ||
-      !z.enum(["in_stock", "low_stock", "out_of_stock", "unknown"]).safeParse(nextStatus).success) {
+  const statusResult = z.enum(["in_stock", "low_stock", "out_of_stock", "unknown"]).safeParse(nextStatus);
+  if (!z.string().uuid().safeParse(medicineId).success || !statusResult.success) {
     redirect("/dashboard?error=invalid-stock");
   }
+  const status = statusResult.data;
 
   const { data: medicine } = await supabase.from("medicines")
     .select("id,pharmacy_id").eq("id", medicineId).maybeSingle();
@@ -144,7 +145,7 @@ export async function updateMedicineStock(formData: FormData) {
 
   const { error } = await supabase.from("medicine_stock").upsert({
     medicine_id: medicineId,
-    status: nextStatus,
+    status,
     updated_by: user.id,
     last_updated_at: new Date().toISOString()
   }, { onConflict: "medicine_id" });
@@ -154,7 +155,7 @@ export async function updateMedicineStock(formData: FormData) {
     pharmacy_id: medicine.pharmacy_id,
     medicine_id: medicineId,
     previous_status: previous?.status ?? null,
-    new_status: nextStatus,
+    new_status: status,
     changed_by: user.id
   });
 
