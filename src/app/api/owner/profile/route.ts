@@ -59,8 +59,17 @@ export async function POST(request: Request) {
   }
 
   if (body.licence && typeof body.licence.licence_number === "string" && body.licence.licence_number.trim()) {
-    const licence = { ...body.licence, pharmacy_id: ownedPharmacy.id };
-    delete licence.id;
+    const allowedLicenceFields = new Set([
+      "licence_number", "licence_type", "licence_holder_name", "issued_on", "valid_until", "document_path",
+    ]);
+    const licence = Object.fromEntries(
+      Object.entries(body.licence).filter(([key]) => allowedLicenceFields.has(key)),
+    );
+    if (typeof licence.document_path === "string" &&
+        !licence.document_path.startsWith(ownedPharmacy.id + "/licence/")) {
+      return NextResponse.json({ error: "Invalid private licence document path." }, { status: 400 });
+    }
+    licence.pharmacy_id = ownedPharmacy.id;
     if (body.licenceId) {
       const { data: existingLicence } = await supabase.from("pharmacy_licences")
         .select("id").eq("id", body.licenceId).eq("pharmacy_id", ownedPharmacy.id).maybeSingle();
