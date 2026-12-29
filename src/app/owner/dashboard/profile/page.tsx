@@ -35,7 +35,7 @@ export default async function MedicalStoreProfilePage() {
         <Link href="/owner/dashboard"><LayoutDashboard size={18}/> Overview</Link>
         <Link className="active" href="/owner/dashboard/profile"><Store size={18}/> Medical Store Profile</Link>
         <Link href="/dashboard"><Pill size={18}/> Store management</Link>
-        <Link href="/dashboard"><UserRound size={18}/> Pharmacist profile</Link>
+        <Link href="/owner/dashboard/pharmacist"><Stethoscope size={18}/> Registered Pharmacist</Link>
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-security"><ShieldCheck size={18}/><span><b>Protected workspace</b><small>Signed in as owner</small></span></div>
