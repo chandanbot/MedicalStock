@@ -1,9 +1,18 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import MedicineSearch from "./medicine-search";
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({params}:PageProps):Promise<Metadata>{
+  const {slug}=await params;
+  const supabase=await createClient();
+  const {data}=await supabase.from("pharmacies").select("name,public_description").eq("slug",slug).eq("is_published",true).maybeSingle();
+  return publicPageMetadata(data?.name ? data.name+" Pharmacy" : "Pharmacy Information",data?.public_description||"View published pharmacy information and medicine availability.",`/store/${encodeURIComponent(slug)}`);
+}
 
 export default async function PublicPharmacyPage({ params }: PageProps) {
   const { slug } = await params;

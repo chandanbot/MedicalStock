@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +8,8 @@ import PharmacistManager from "./pharmacist-manager";
 type DashboardProps = {
   searchParams: Promise<{ success?: string; error?: string }>;
 };
+
+export const metadata:Metadata={title:"Owner Dashboard | Medical Stock",robots:{index:false,follow:false}};
 
 const inputStyle = {
   width: "100%", padding: 11, marginTop: 6, border: "1px solid #d8e6dd",
