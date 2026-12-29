@@ -1,5 +1,5 @@
 -- Public multi-page pharmacy website: expose only verified licence fields and approved profile fields.
-grant select(display_name,owner_full_name,alternate_phone,email_address,shop_number,street_area,district,google_maps_url,banner_url,weekly_off,store_description)
+grant select(display_name,owner_full_name,shop_number,street_area,district,google_maps_url,banner_url,weekly_off,store_description)
 on public.pharmacies to anon;
 
 -- Licence documents and verification workflow remain private. Only verified public licence metadata is readable.
