@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <>
       <header><div className="container nav">
-        <a className="brand" href="#"><span className="mark">✚</span><span>MedicalStock</span></a>
+        <a className="brand" href="#"><span className="mark">✚</span><span>Medical Store</span></a>
         <nav className="links"><a href="#about">Store</a><a href="#medicines">Medicines</a><a href="#pharmacist">Pharmacist</a><a href="#contact">Contact</a></nav>
         <a className="btn" href="#contact">Contact Store</a>
       </div></header>
@@ -32,7 +32,7 @@ export default function Home() {
         <section className="section" id="pharmacist"><div className="container"><div className="heading"><h2>Registered pharmacist</h2><p>Verified pharmacist name, qualification, registration details and availability will be displayed here after the store owner provides and verifies the information.</p></div><article className="card"><div className="symbol">👩‍⚕️</div><h3>Pharmacist profile pending setup</h3><p>No pharmacist identity or registration details are invented for this demo website.</p></article></div></section>
         <section className="section soft" id="contact"><div className="container contact-grid"><div className="heading"><h2>Need help finding a medicine?</h2><p>Contact your pharmacy directly to confirm availability, pricing and opening hours.</p></div><article className="contact"><h3>Store contact details</h3><p>Phone, WhatsApp, full address and map directions will be configured by the owner.</p><p style={{marginTop:16}}><strong>Demo website</strong> · Replace sample content before publishing.</p></article></div></section>
       </main>
-      <footer className="footer"><div className="container footer-row"><span>© {new Date().getFullYear()} MedicalStock. All rights reserved.</span><span>Medicine availability is subject to confirmation by the pharmacy.</span></div></footer>
+      <footer className="footer"><div className="container footer-row"><span>© {new Date().getFullYear()} Medical Store. All rights reserved.</span><span>Medicine availability is subject to confirmation by the pharmacy.</span></div></footer>
     </>
   );
 }
