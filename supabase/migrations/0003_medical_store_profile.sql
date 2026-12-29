@@ -114,4 +114,21 @@ grant select (
   public_description, store_description, is_published, created_at, updated_at
 ) on table public.pharmacies to anon;
 
--- Existing authenticated policies continue to scope rows. Licence rows remain non-public.
+-- Licence records are owner-managed, not manager/staff-managed.
+drop policy if exists "Members manage licences" on public.pharmacy_licences;
+drop policy if exists "Owners manage own pharmacy licences" on public.pharmacy_licences;
+create policy "Owners manage own pharmacy licences"
+on public.pharmacy_licences for all to authenticated
+using (
+  exists (select 1 from public.pharmacies p
+    where p.id = pharmacy_id and p.owner_user_id = auth.uid())
+)
+with check (
+  exists (select 1 from public.pharmacies p
+    where p.id = pharmacy_id and p.owner_user_id = auth.uid())
+);
+
+-- Remove the previously granted alternate WhatsApp field from anonymous access.
+revoke select (whatsapp) on table public.pharmacies from anon, public;
+
+-- Existing authenticated policies continue to scope rows. Licence records remain non-public.
