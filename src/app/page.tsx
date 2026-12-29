@@ -15,7 +15,7 @@ export default async function HomePage() {
     photo_url: string | null; availability_note: string | null; working_days: string | null;
     working_hours: string | null; current_availability: string | null; verification_status: string;
   }[] = [];
-  let medicines: { id: string; pharmacy_id: string; name: string; brand_name: string | null; generic_name: string | null; strength: string | null; dosage_form: string | null; medicine_stock: { status: string; last_updated_at: string }[] | { status: string; last_updated_at: string } | null }[] = [];
+  let medicines: { id: string; pharmacy_id: string; medicine_name: string; brand_name: string | null; generic_name: string | null; strength: string | null; dosage_form: string | null; availability_status: string; last_updated_at: string }[] = [];
 
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     try {
@@ -26,14 +26,21 @@ export default async function HomePage() {
       pharmacies = (data ?? []) as PublicPharmacy[];
       if (pharmacies.length) {
         const ids = pharmacies.map((pharmacy) => pharmacy.id);
-        const [peopleResult, medicineResult] = await Promise.all([
+        const [peopleResult, publicationResult] = await Promise.all([
           supabase.from("pharmacists").select("id,pharmacy_id,full_name,qualification,registration_number,council_name,registration_council,photo_url,availability_note,working_days,working_hours,current_availability,verification_status")
             .in("pharmacy_id", ids).eq("is_profile_public", true).eq("verification_status", "verified").order("full_name"),
-          supabase.from("medicines").select("id,pharmacy_id,name,brand_name,generic_name,strength,dosage_form,medicine_stock(status,last_updated_at)")
-            .in("pharmacy_id", ids).eq("is_listed", true).order("name")
+          supabase.from("medicine_publication_history").select("id,pharmacy_id,published_at").in("pharmacy_id", ids).order("published_at", {ascending:false})
         ]);
         pharmacists = peopleResult.data ?? [];
-        medicines = medicineResult.data ?? [];
+        const latest = new Map<string,string>();
+        for (const publication of publicationResult.data ?? []) if (!latest.has(publication.pharmacy_id)) latest.set(publication.pharmacy_id, publication.id);
+        const publicationIds = Array.from(latest.values());
+        if (publicationIds.length) {
+          const {data:publishedItems} = await supabase.from("medicine_publication_items")
+            .select("id,pharmacy_id,medicine_name,brand_name,generic_name,strength,dosage_form,availability_status,last_updated_at")
+            .in("publication_id", publicationIds).order("medicine_name");
+          medicines = publishedItems ?? [];
+        }
       }
     } catch {
       // Keep a truthful empty state if Supabase is not configured or unavailable.
@@ -94,11 +101,10 @@ export default async function HomePage() {
     <section className="public-section stock-section" id="stock"><div className="site-container">
       <div className="section-heading-row"><div><span className="section-eyebrow">MEDICINE STOCK PREVIEW</span><h2>Listed pharmacy medicines.</h2><p>Only actual listed catalogue records from published pharmacies are shown.</p></div><span className="sample-badge">LIVE PUBLIC DATA</span></div>
       {firstMedicines.length ? <div className="sample-medicine-grid">{firstMedicines.map((medicine) => {
-        const stock = Array.isArray(medicine.medicine_stock) ? medicine.medicine_stock[0] : medicine.medicine_stock;
-        const stockLabel = stock?.status === "in_stock" ? "In stock · Confirm with store" : stock?.status === "low_stock" ? "Low stock · Confirm with store" : stock?.status === "out_of_stock" ? "Out of stock" : "Stock status: Not Added Yet";
-        return <article className="sample-medicine-card" key={medicine.id}><div className="sample-product-art mint"><span><Pill size={30}/></span><small>MEDICINE</small></div><div className="sample-product-info"><span>{medicine.brand_name || medicine.generic_name || "Medicine"}</span><h3>{medicine.name}</h3><p>{[medicine.strength,medicine.dosage_form].filter(Boolean).join(" · ") || "Details: Not Added Yet"}</p><div className="sample-stock-label">{stockLabel}</div></div></article>;
+        const stockLabel = medicine.availability_status === "in_stock" ? "In stock · Confirm with store" : medicine.availability_status === "low_stock" ? "Low stock · Confirm with store" : medicine.availability_status === "expired" ? "Expired" : "Out of stock";
+        return <article className="sample-medicine-card" key={medicine.id}><div className="sample-product-art mint"><span><Pill size={30}/></span><small>MEDICINE</small></div><div className="sample-product-info"><span>{medicine.brand_name || medicine.generic_name || "Medicine"}</span><h3>{medicine.medicine_name}</h3><p>{[medicine.strength,medicine.dosage_form].filter(Boolean).join(" · ") || "Details: Not Added Yet"}</p><div className="sample-stock-label">{stockLabel}</div></div></article>;
       })}</div> : <div className="profile-placeholder"><Pill size={18}/><span><b>Not Added Yet</b><small>No public medicine listings are available for this pharmacy.</small></span></div>}
-      <p className="stock-disclaimer">Stock status can change and is not a reservation or guarantee. Confirm availability directly with the pharmacy. No stock quantities are published on this homepage.</p>
+      <p className="stock-disclaimer">Medicine availability may change. Please contact the pharmacy to confirm availability before visiting. No online medicine ordering is available.</p>
       {firstPharmacy && <Link href={`/store/${firstPharmacy.slug}`} className="inline-link">View full medicine catalogue <ArrowRight size={16}/></Link>}
     </div></section>
 

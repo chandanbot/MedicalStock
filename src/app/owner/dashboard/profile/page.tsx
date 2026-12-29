@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ArrowLeft, LayoutDashboard, LogOut, Pill, ShieldCheck, Store, Stethoscope } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, LogOut, Pill, ShieldCheck, Store, Stethoscope, Boxes } from "lucide-react";
 import MedicalStoreProfileForm from "./profile-form";
 
 export default async function MedicalStoreProfilePage() {
@@ -34,7 +34,7 @@ export default async function MedicalStoreProfilePage() {
       <nav className="sidebar-nav">
         <Link href="/owner/dashboard"><LayoutDashboard size={18}/> Overview</Link>
         <Link className="active" href="/owner/dashboard/profile"><Store size={18}/> Medical Store Profile</Link>
-        <Link href="/dashboard"><Pill size={18}/> Store management</Link>
+        <Link href="/owner/dashboard/medicines"><Pill size={18}/> Medicine Management</Link><Link href="/owner/dashboard/stock"><Boxes size={18}/> Stock Management</Link><Link href="/dashboard"><Pill size={18}/> Store management</Link>
         <Link href="/owner/dashboard/pharmacist"><Stethoscope size={18}/> Registered Pharmacist</Link>
       </nav>
       <div className="sidebar-bottom">

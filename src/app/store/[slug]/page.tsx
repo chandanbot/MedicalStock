@@ -11,7 +11,7 @@ export default async function PublicPharmacyPage({ params }: PageProps) {
 
   const { data: pharmacy } = await supabase
     .from("pharmacies")
-    .select("id,name,slug,address,city,state,postal_code,phone,whatsapp,opening_hours,public_description,updated_at")
+    .select("id,name,slug,address,city,state,postal_code,phone,opening_hours,public_description,updated_at")
     .eq("slug", slug)
     .eq("is_published", true)
     .maybeSingle();
@@ -22,18 +22,12 @@ export default async function PublicPharmacyPage({ params }: PageProps) {
     .select("id,full_name,qualification,registration_number,council_name,registration_council,photo_url,availability_note,working_days,working_hours,current_availability,verification_status")
     .eq("pharmacy_id", pharmacy.id).eq("is_profile_public", true).eq("verification_status", "verified").order("full_name");
 
-  const { data: medicines } = await supabase
-    .from("medicines")
-    .select("id,name,brand_name,generic_name,strength,dosage_form,category,medicine_stock(status,last_updated_at)")
-    .eq("pharmacy_id", pharmacy.id)
-    .eq("is_listed", true)
-    .order("name");
-
-  const lastUpdated = medicines?.reduce((latest, item) => {
-    const stock = Array.isArray(item.medicine_stock) ? item.medicine_stock[0] : item.medicine_stock;
-    const date = stock?.last_updated_at ? new Date(stock.last_updated_at).getTime() : 0;
-    return Math.max(latest, date);
-  }, 0) ?? 0;
+  const { data: publication } = await supabase.from("medicine_publication_history")
+    .select("id,published_at").eq("pharmacy_id",pharmacy.id).order("published_at",{ascending:false}).limit(1).maybeSingle();
+  const { data: medicines } = publication ? await supabase.from("medicine_publication_items")
+    .select("id,medicine_name,brand_name,generic_name,manufacturer,strength,dosage_form,category,availability_status,last_updated_at")
+    .eq("publication_id",publication.id).order("medicine_name") : {data:[]};
+  const lastUpdated = publication?.published_at ? new Date(publication.published_at).getTime() : 0;
 
   return <>
     <header><div className="container nav">
@@ -57,19 +51,16 @@ export default async function PublicPharmacyPage({ params }: PageProps) {
       </div></section>
       <section className="section" id="medicines"><div className="container">
         <div className="heading"><h2>Medicine availability</h2><p>Search the store&apos;s public medicine catalogue. Availability can change; contact the pharmacy before visiting.</p></div>
-        <MedicineSearch medicines={(medicines ?? []).map(item => {
-          const stock = Array.isArray(item.medicine_stock) ? item.medicine_stock[0] : item.medicine_stock;
-          return { id:item.id,name:item.name,brand:item.brand_name,generic:item.generic_name,strength:item.strength,form:item.dosage_form,category:item.category,status:stock?.status ?? "unknown" };
-        })}/>
-        <div className="notice">Stock information is indicative and is not a reservation or guarantee. Prescription medicines are supplied only in accordance with applicable laws and valid prescription requirements.</div>
-        {lastUpdated > 0 && <p style={{color:"#66756e",fontSize:12,marginTop:14}}>Latest stock update: {new Date(lastUpdated).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p>}
+        <MedicineSearch medicines={(medicines ?? []).map(item => ({id:item.id,name:item.medicine_name,brand:item.brand_name,generic:item.generic_name,manufacturer:item.manufacturer,strength:item.strength,form:item.dosage_form,category:item.category,status:item.availability_status,lastUpdated:item.last_updated_at}))}/>
+        <div className="notice">Medicine availability may change. Please contact the pharmacy to confirm availability before visiting. No online medicine ordering is available. Prescription medicines are dispensed only in accordance with applicable Indian requirements.</div>
+        {lastUpdated > 0 && <p style={{color:"#66756e",fontSize:12,marginTop:14}}>Last published stock update: {new Date(lastUpdated).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</p>}
       </div></section>
       <section className="section soft" id="contact"><div className="container contact-grid">
         <div className="heading"><h2>Contact {pharmacy.name}</h2><p>Confirm stock, prices and opening hours directly with the pharmacy.</p></div>
         <article className="contact"><h3>Store contact</h3>
           <p>{[pharmacy.address,pharmacy.city,pharmacy.state,pharmacy.postal_code].filter(Boolean).join(", ") || "Address not provided"}</p>
           {pharmacy.phone && <p style={{marginTop:10}}>Phone: <a href={`tel:${pharmacy.phone}`}>{pharmacy.phone}</a></p>}
-          {pharmacy.whatsapp && <p style={{marginTop:10}}><a className="btn" href={`https://wa.me/${pharmacy.whatsapp.replace(/[^0-9]/g,"")}`} target="_blank" rel="noreferrer">WhatsApp store</a></p>}
+          
         </article>
       </div></section>
     </main>
