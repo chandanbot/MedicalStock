@@ -10,7 +10,7 @@ type Pharmacy = {
   phone?: string | null; alternate_phone?: string | null; email_address?: string | null;
   address?: string | null; shop_number?: string | null; street_area?: string | null; city?: string | null;
   district?: string | null; state?: string | null; postal_code?: string | null; google_maps_url?: string | null;
-  logo_url?: string | null; banner_url?: string | null; opening_hours?: Record<string, unknown> | null;
+  logo_url?: string | null; banner_url?: string | null; opening_hours?: { opening_time?: string | null; closing_time?: string | null } | null;
   weekly_off?: string | null; public_description?: string | null; store_description?: string | null;
 };
 type Licence = {
@@ -111,7 +111,7 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    const phonePattern = /^[+]?\\d[\\d\\s()-]{8,14}$/;
+    const phonePattern = /^[+]?\d[\d\s()-]{8,14}$/;
     if (!values.name.trim() || !values.phone.trim() || !values.address.trim() || !values.city.trim() || !values.state.trim() || !values.postal_code.trim()) {
       setMessage("Please complete all required fields: store name, contact number and full address."); setMessageType("error"); return;
     }
@@ -151,7 +151,6 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
       if (bannerFile) nextBanner = await uploadFile(client, "pharmacy-public-assets", pharmacyId, "banner", bannerFile);
       if (licenceFile) nextLicencePath = await uploadFile(client, "pharmacy-private-licences", pharmacyId, "licence", licenceFile);
 
-      const clean = (value: string) => value.trim() || null;
       const updatePayload: Record<string, unknown> = {
         name: values.name.trim(), updated_at: new Date().toISOString(),
         opening_hours: {
