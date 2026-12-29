@@ -10,7 +10,11 @@ type PublicPharmacy = {
 
 export default async function HomePage() {
   let pharmacies: PublicPharmacy[] = [];
-  let pharmacists: { id: string; pharmacy_id: string; full_name: string; qualification: string | null; availability_note: string | null }[] = [];
+  let pharmacists: { id: string; pharmacy_id: string; full_name: string; qualification: string | null;
+    registration_number: string | null; council_name: string | null; registration_council: string | null;
+    photo_url: string | null; availability_note: string | null; working_days: string | null;
+    working_hours: string | null; current_availability: string | null; verification_status: string;
+  }[] = [];
   let medicines: { id: string; pharmacy_id: string; name: string; brand_name: string | null; generic_name: string | null; strength: string | null; dosage_form: string | null; medicine_stock: { status: string; last_updated_at: string }[] | { status: string; last_updated_at: string } | null }[] = [];
 
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
@@ -23,8 +27,8 @@ export default async function HomePage() {
       if (pharmacies.length) {
         const ids = pharmacies.map((pharmacy) => pharmacy.id);
         const [peopleResult, medicineResult] = await Promise.all([
-          supabase.from("pharmacists").select("id,pharmacy_id,full_name,qualification,availability_note")
-            .in("pharmacy_id", ids).eq("is_profile_public", true).order("full_name"),
+          supabase.from("pharmacists").select("id,pharmacy_id,full_name,qualification,registration_number,council_name,registration_council,photo_url,availability_note,working_days,working_hours,current_availability,verification_status")
+            .in("pharmacy_id", ids).eq("is_profile_public", true).eq("verification_status", "verified").order("full_name"),
           supabase.from("medicines").select("id,pharmacy_id,name,brand_name,generic_name,strength,dosage_form,medicine_stock(status,last_updated_at)")
             .in("pharmacy_id", ids).eq("is_listed", true).order("name")
         ]);
@@ -37,7 +41,7 @@ export default async function HomePage() {
   }
 
   const firstPharmacy = pharmacies[0];
-  const firstPharmacist = firstPharmacy ? pharmacists.find((person) => person.pharmacy_id === firstPharmacy.id) : undefined;
+  const firstPharmacists = firstPharmacy ? pharmacists.filter((person) => person.pharmacy_id === firstPharmacy.id) : [];
   const firstMedicines = firstPharmacy ? medicines.filter((medicine) => medicine.pharmacy_id === firstPharmacy.id) : [];
 
   return <main>
@@ -74,11 +78,17 @@ export default async function HomePage() {
       <div className="about-feature-list"><article><span><Pill/></span><div><h3>Medicine information</h3><p>Only listed catalogue items from published pharmacies appear here.</p></div></article><article><span><UserRound/></span><div><h3>Public pharmacist profiles</h3><p>Pharmacist details appear only when the pharmacy owner makes the profile public.</p></div></article><article><span><ShieldCheck/></span><div><h3>Store information</h3><p>Private records and licence documents are not displayed on public pages.</p></div></article></div>
     </div></section>
 
-    <section className="public-section pharmacist-section" id="pharmacist"><div className="site-container pharmacist-layout">
-      <div className="pharmacist-art"><div className="pharmacist-avatar"><Stethoscope size={58}/></div><span className="avatar-caption">PHARMACIST PROFILE</span></div>
-      <div className="section-copy"><span className="section-eyebrow">MEET YOUR PHARMACIST</span><h2>{firstPharmacist?.full_name || "Pharmacist information"}</h2>
-        {firstPharmacist ? <><p>{firstPharmacist.qualification || "Qualification: Not Added Yet"}</p><div className="profile-placeholder"><UserRound size={18}/><span><b>{firstPharmacist.full_name}</b><small>{firstPharmacist.availability_note || "Availability: Not Added Yet"}</small></span></div></> : <div className="profile-placeholder"><UserRound size={18}/><span><b>Not Added Yet</b><small>No public pharmacist profile has been provided for this pharmacy.</small></span></div>}
-      </div>
+    <section className="public-section pharmacist-section" id="pharmacist"><div className="site-container">
+      <div className="section-heading-row"><div><span className="section-eyebrow">MEET YOUR PHARMACIST</span><h2>Registered pharmacist team.</h2><p>Only profiles marked public and independently verified are displayed here.</p></div></div>
+      {firstPharmacists.length ? <div className="public-pharmacist-grid">{firstPharmacists.map(person=><article className="public-pharmacist-card" key={person.id}>
+        {person.photo_url ? <img className="public-pharmacist-photo" src={person.photo_url} alt={person.full_name}/> : <div className="public-pharmacist-photo placeholder"><UserRound size={36}/></div>}
+        <div className="public-pharmacist-details"><span className="public-verified"><ShieldCheck size={14}/> Verified profile</span><h3>{person.full_name}</h3><p className="public-pharmacist-qualification">{person.qualification || "Qualification not provided"}</p>
+          {person.registration_number && <p><b>Registration:</b> {person.registration_number}</p>}
+          {(person.registration_council || person.council_name) && <p><b>Council:</b> {person.registration_council || person.council_name}</p>}
+          {person.current_availability && <p><b>Availability:</b> {person.current_availability}</p>}
+          {(person.working_days || person.working_hours) && <p><b>Working hours:</b> {[person.working_days,person.working_hours].filter(Boolean).join(" · ")}</p>}
+        </div>
+      </article>)}</div> : <div className="profile-placeholder"><UserRound size={18}/><span><b>Pharmacist information has not been added yet.</b><small>Only verified pharmacist profiles approved for public display will appear here.</small></span></div>}
     </div></section>
 
     <section className="public-section stock-section" id="stock"><div className="site-container">
