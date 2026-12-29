@@ -54,16 +54,24 @@ export async function POST(request: Request) {
 
   if (body.mode !== "save") return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
   const profile = Object.fromEntries(Object.entries(body.profile ?? {}).filter(([key]) => allowedFields.has(key)));
-  const fullName = typeof profile.full_name === "string" ? profile.full_name.trim() : "";
+  let existingProfile: { full_name: string; mobile_number: string | null; email_address: string | null } | null = null;
+  if (body.pharmacistId) {
+    const { data } = await supabase.from("pharmacists").select("full_name,mobile_number,email_address")
+      .eq("id", body.pharmacistId).eq("pharmacy_id", pharmacy.id).maybeSingle();
+    if (!data) return NextResponse.json({ error: "Pharmacist record was not found for this pharmacy." }, { status: 404 });
+    existingProfile = data;
+  }
+  const fullName = typeof profile.full_name === "string" ? profile.full_name.trim() : existingProfile?.full_name ?? "";
   if (fullName.length < 2 || fullName.length > 120) {
     return NextResponse.json({ error: "Enter the pharmacist's full name (2–120 characters)." }, { status: 400 });
   }
-  if (typeof profile.mobile_number === "string" && profile.mobile_number.trim()) {
-    const digits = profile.mobile_number.replace(/\\D/g, "");
+  const mobile = typeof profile.mobile_number === "string" ? profile.mobile_number : existingProfile?.mobile_number ?? "";
+  if (mobile.trim()) {
+    const digits = mobile.replace(/\D/g, "");
     if (digits.length < 10 || digits.length > 15) return NextResponse.json({ error: "Mobile number must contain 10–15 digits." }, { status: 400 });
   }
-  if (typeof profile.email_address === "string" && profile.email_address.trim() &&
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(profile.email_address)) {
+  const email = typeof profile.email_address === "string" ? profile.email_address : existingProfile?.email_address ?? "";
+  if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
   if (typeof profile.employment_status === "string" &&
