@@ -1,9 +1,9 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { BadgeCheck, Camera, CheckCircle2, FileLock2, LoaderCircle, Plus, Save, ShieldAlert, Trash2, UploadCloud, UserRound } from "lucide-react";
+import { Camera, CheckCircle2, FileLock2, LoaderCircle, Plus, Save, ShieldAlert, Trash2, UploadCloud, UserRound } from "lucide-react";
 
 type Pharmacist = {
   id: string; pharmacy_id: string; full_name: string; qualification: string | null;
@@ -27,7 +27,7 @@ const blank: FormValues = {
   qualification_certificate_path:""
 };
 
-function Field({label,children,required=false}:{label:string;children:React.ReactNode;required?:boolean}) {
+function Field({label,children,required=false}:{label:string;children:ReactNode;required?:boolean}) {
   return <label className="pharmacist-field"><span>{label}{required && <i> *</i>}</span>{children}</label>;
 }
 
@@ -50,7 +50,7 @@ export default function PharmacistManagement({pharmacyId,initialPharmacists}:{ph
     return Math.round(keys.filter(k=>String(values[k as keyof FormValues]??"").trim()).length/keys.length*100);
   },[values]);
 
-  function update(key:keyof FormValues,value:unknown){setValues(old=>({...old,[key]:value}));}
+  function update<K extends keyof FormValues>(key:K,value:FormValues[K]){setValues(old=>({...old,[key]:value}));}
   function startNew(){setEditing(null);setValues(blank);setPhotoFile(null);setRegistrationFile(null);setQualificationFile(null);setPhotoPreview("");setMessage("");setShowForm(true);}
   function startEdit(person:Pharmacist){
     setEditing(person);
