@@ -229,3 +229,74 @@ export async function updatePharmacy(formData: FormData) {
   revalidatePath(`/store/${parsed.data.slug}`);
   redirect("/dashboard?success=store-updated");
 }
+
+
+const pharmacistSchema = z.object({
+  full_name: z.string().trim().min(2).max(120),
+  qualification: z.string().trim().max(120).optional(),
+  registration_number: z.string().trim().max(100).optional(),
+  council_name: z.string().trim().max(160).optional(),
+  photo_url: z.string().trim().url().max(500).optional(),
+  availability_note: z.string().trim().max(300).optional(),
+  is_profile_public: z.boolean()
+});
+
+export async function savePharmacist(formData: FormData) {
+  const { supabase, user } = await getOwnerContext();
+  const pharmacyId = String(formData.get("pharmacy_id") ?? "");
+  const pharmacistId = optional(formData.get("pharmacist_id"));
+  const parsed = pharmacistSchema.safeParse({
+    full_name: formData.get("full_name"),
+    qualification: optional(formData.get("qualification")),
+    registration_number: optional(formData.get("registration_number")),
+    council_name: optional(formData.get("council_name")),
+    photo_url: optional(formData.get("photo_url")),
+    availability_note: optional(formData.get("availability_note")),
+    is_profile_public: formData.get("is_profile_public") === "on"
+  });
+  if (!z.string().uuid().safeParse(pharmacyId).success || !parsed.success ||
+      (pharmacistId && !z.string().uuid().safeParse(pharmacistId).success)) {
+    redirect("/dashboard?error=invalid-pharmacist");
+  }
+
+  const { data: pharmacy } = await supabase.from("pharmacies")
+    .select("id,slug").eq("id", pharmacyId).eq("owner_user_id", user.id).maybeSingle();
+  if (!pharmacy) redirect("/dashboard?error=not-authorized");
+
+  const values = {
+    ...parsed.data,
+    qualification: parsed.data.qualification ?? null,
+    registration_number: parsed.data.registration_number ?? null,
+    council_name: parsed.data.council_name ?? null,
+    photo_url: parsed.data.photo_url ?? null,
+    availability_note: parsed.data.availability_note ?? null,
+    pharmacy_id: pharmacyId,
+    updated_at: new Date().toISOString()
+  };
+  const result = pharmacistId
+    ? await supabase.from("pharmacists").update(values).eq("id", pharmacistId).eq("pharmacy_id", pharmacyId)
+    : await supabase.from("pharmacists").insert(values);
+  if (result.error) redirect("/dashboard?error=pharmacist-save-failed");
+
+  revalidatePath("/dashboard");
+  revalidatePath(`/store/${pharmacy.slug}`);
+  redirect("/dashboard?success=pharmacist-saved");
+}
+
+export async function deletePharmacist(formData: FormData) {
+  const { supabase, user } = await getOwnerContext();
+  const pharmacyId = String(formData.get("pharmacy_id") ?? "");
+  const pharmacistId = String(formData.get("pharmacist_id") ?? "");
+  if (!z.string().uuid().safeParse(pharmacyId).success || !z.string().uuid().safeParse(pharmacistId).success) {
+    redirect("/dashboard?error=invalid-pharmacist");
+  }
+  const { data: pharmacy } = await supabase.from("pharmacies")
+    .select("id,slug").eq("id", pharmacyId).eq("owner_user_id", user.id).maybeSingle();
+  if (!pharmacy) redirect("/dashboard?error=not-authorized");
+  const { error } = await supabase.from("pharmacists").delete()
+    .eq("id", pharmacistId).eq("pharmacy_id", pharmacyId);
+  if (error) redirect("/dashboard?error=pharmacist-delete-failed");
+  revalidatePath("/dashboard");
+  revalidatePath(`/store/${pharmacy.slug}`);
+  redirect("/dashboard?success=pharmacist-deleted");
+}
