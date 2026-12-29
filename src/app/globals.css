@@ -491,3 +491,29 @@ body{font-size:16px;line-height:1.65;color:var(--demo-ink)}
 .demo-form-status{display:flex;align-items:flex-start;gap:9px;padding:12px;border-radius:10px;background:#fff7e4;color:#785c22;font-size:13px;line-height:1.6}
 .demo-form-status svg{flex:none}
 @media(max-width:700px){.public-nav{order:5;width:100%;align-items:stretch}.public-nav.is-open{display:flex}.public-header .header-inner{flex-wrap:wrap}.demo-cart-nav{order:4}.public-menu-toggle{order:3}}
+
+
+/* Public pharmacy visual refresh */
+.demo-media { overflow: hidden; background: #eef5f0; }
+.demo-media img { display: block; object-position: center; }
+.demo-product-photo { min-height: 250px; }
+.demo-modal-image { min-height: 260px; }
+.demo-hero-photo { min-height: 420px; }
+.demo-about-photo, .demo-interior-photo { min-height: 300px; }
+.demo-profile-photo { min-height: 340px; }
+.demo-stock-photo, .demo-update-preview-image { min-height: 220px; }
+.demo-contact-photo { min-height: 250px; }
+.demo-certificate-image, .demo-licence-image { min-height: 280px; }
+.demo-notice { display: none; }
+.demo-pill { font-size: 12px; letter-spacing: .02em; }
+.demo-heading p, .demo-page-hero p, .demo-hero p { font-size: 17px; line-height: 1.75; }
+.demo-heading h2 { font-size: clamp(28px, 3vw, 36px); line-height: 1.2; }
+.demo-product-card h3, .demo-update-grid h3 { font-size: 22px; }
+.demo-product-copy p, .demo-update-content p, .demo-contact-card p { font-size: 16px; line-height: 1.65; }
+.demo-button, .button-primary, .button-outline, .button-light { font-size: 16px; }
+@media (max-width: 720px) {
+  .demo-hero-photo { min-height: 260px; }
+  .demo-product-photo { min-height: 210px; }
+  .demo-profile-photo { min-height: 280px; }
+  .demo-heading p, .demo-page-hero p, .demo-hero p { font-size: 16px; }
+}
