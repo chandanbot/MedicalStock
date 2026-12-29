@@ -5,7 +5,7 @@ import { ArrowRight, Clock3, MapPin, Phone, ShieldCheck, Stethoscope, Pill, Hear
 type PublicPharmacy = {
   id: string; name: string; display_name: string | null; slug: string; logo_url: string | null; banner_url: string | null; shop_number: string | null; street_area: string | null; district: string | null; weekly_off: string | null; address: string | null; city: string | null;
   state: string | null; postal_code: string | null; phone: string | null;
-  opening_hours: Record<string, unknown> | null; public_description: string | null; store_description: string | null;
+  opening_hours: { opening_time?: string | null; closing_time?: string | null } | null; public_description: string | null; store_description: string | null;
 };
 
 export default async function HomePage() {
