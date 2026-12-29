@@ -1,5 +1,5 @@
 import type {Metadata} from "next";
-import {Clock3,MapPin,Store} from "lucide-react";
+import {Store} from "lucide-react";
 import PublicSiteShell from "@/components/public-site-shell";
 import {getPublicPharmacy,openingHours,pharmacyAddress,pharmacyName} from "@/lib/public-pharmacy";
 export const metadata:Metadata={title:"About Pharmacy | Store Profile & Services",description:"Learn about the pharmacy, its published address, owner information and operating hours."};
