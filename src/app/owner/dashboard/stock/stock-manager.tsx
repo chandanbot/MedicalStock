@@ -1,7 +1,7 @@
 "use client";
 import {useMemo,useState} from "react";
 import {AlertTriangle,Boxes,PackageCheck,PackageX,RefreshCw} from "lucide-react";
-type M={id:string;name:string;brand_name:string|null;minimum_stock_alert:number;medicine_stock:{quantity:number|null;status:string;last_updated_at:string}|null};
+type M={id:string;name:string;brand_name:string|null;minimum_stock_alert:number;medicine_stock:{quantity:number|null;status:string;last_updated_at:string}|{quantity:number|null;status:string;last_updated_at:string}[]|null};
 type B={id:string;medicine_id:string;batch_number:string|null;expiry_date:string|null;quantity:number;purchase_price:number|null};
 type H={id:string;medicine_id:string;movement_type:string;quantity_before:number;quantity_change:number;quantity_after:number;reason:string;created_at:string};
 type P={id:string;published_at:string;item_count:number;note:string|null};
