@@ -1,58 +1,105 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import { ArrowRight, Clock3, MapPin, Phone, ShieldCheck, Stethoscope, Pill, HeartPulse, UserRound, ChevronRight } from "lucide-react";
 
-const sampleMedicines = [
-  { name: "Paracetamol", detail: "500 mg · Tablet", category: "Pain & fever", initials: "P", tone: "mint" },
-  { name: "Cetirizine", detail: "10 mg · Tablet", category: "Allergy care", initials: "C", tone: "blue" },
-  { name: "ORS Sachets", detail: "Oral rehydration", category: "Hydration", initials: "O", tone: "peach" },
-];
+type PublicPharmacy = {
+  id: string; name: string; slug: string; address: string | null; city: string | null;
+  state: string | null; postal_code: string | null; phone: string | null;
+  opening_hours: Record<string, unknown> | null; public_description: string | null;
+};
 
-export default function HomePage() {
- return <main>
-  <header className="public-header"><div className="site-container header-inner">
-   <Link href="/" className="site-brand"><span className="brand-symbol"><Pill size={22}/></span><span>Medical<span>Stock</span><small>YOUR LOCAL PHARMACY</small></span></Link>
-   <nav className="public-nav" aria-label="Main navigation"><Link href="/">Home</Link><Link href="#about">About Pharmacy</Link><Link href="#pharmacist">Pharmacist</Link><Link href="#stock">Medicine Stock</Link><Link href="#contact">Contact</Link></nav>
-   <Link href="/owner/login" className="header-owner">Owner Login <ArrowRight size={15}/></Link>
-  </div></header>
+export default async function HomePage() {
+  let pharmacies: PublicPharmacy[] = [];
+  let pharmacists: { id: string; pharmacy_id: string; full_name: string; qualification: string | null; availability_note: string | null }[] = [];
+  let medicines: { id: string; pharmacy_id: string; name: string; brand_name: string | null; generic_name: string | null; strength: string | null; dosage_form: string | null; medicine_stock: { status: string; last_updated_at: string }[] | { status: string; last_updated_at: string } | null }[] = [];
 
-  <section className="pharmacy-hero"><div className="site-container hero-layout">
-   <div className="hero-content"><span className="eyebrow"><i/> YOUR NEIGHBOURHOOD PHARMACY</span><h1>Care for your health.<br/><em>Close to home.</em></h1>
-    <p className="hero-description">Your local pharmacy for everyday healthcare essentials, helpful service and clear medicine information.</p>
-    <div className="hero-buttons"><Link href="#stock" className="button-primary">Explore medicine stock <ArrowRight size={17}/></Link><Link href="#contact" className="button-outline">Contact pharmacy</Link></div>
-    <div className="hero-assurances"><span><ShieldCheck size={17}/> Helpful pharmacy support</span><span><HeartPulse size={17}/> Care you can trust</span></div>
-   </div>
-   <div className="hero-visual" aria-label="Decorative pharmacy illustration"><div className="hero-circle circle-large"/><div className="hero-circle circle-small"/><div className="hero-cross">✚</div>
-    <div className="hero-card-product product-carton"><Pill size={37}/><b>HEALTH<br/>ESSENTIALS</b><small>PHARMACY CARE</small></div>
-    <div className="hero-card-product product-bottle"><span>VITA</span><small>WELLNESS</small></div><div className="hero-card-product product-pack"><b>ORS</b><small>HYDRATION</small></div>
-    <div className="hero-sticker"><HeartPulse size={19}/><b>Your health<br/>matters</b></div>
-   </div>
-  </div></section>
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    try {
+      const supabase = await createClient();
+      const { data } = await supabase.from("pharmacies")
+        .select("id,name,slug,address,city,state,postal_code,phone,opening_hours,public_description")
+        .eq("is_published", true).order("name");
+      pharmacies = (data ?? []) as PublicPharmacy[];
+      if (pharmacies.length) {
+        const ids = pharmacies.map((pharmacy) => pharmacy.id);
+        const [peopleResult, medicineResult] = await Promise.all([
+          supabase.from("pharmacists").select("id,pharmacy_id,full_name,qualification,availability_note")
+            .in("pharmacy_id", ids).eq("is_profile_public", true).order("full_name"),
+          supabase.from("medicines").select("id,pharmacy_id,name,brand_name,generic_name,strength,dosage_form,medicine_stock(status,last_updated_at)")
+            .in("pharmacy_id", ids).eq("is_listed", true).order("name")
+        ]);
+        pharmacists = peopleResult.data ?? [];
+        medicines = medicineResult.data ?? [];
+      }
+    } catch {
+      // Keep a truthful empty state if Supabase is not configured or unavailable.
+    }
+  }
 
-  <section className="quick-info"><div className="site-container quick-info-grid">
-   <div><MapPin/><span><b>Visit our pharmacy</b><small>Store address to be added</small></span></div><div><Clock3/><span><b>Opening hours</b><small>Timings to be confirmed</small></span></div><div><Phone/><span><b>Call the pharmacy</b><small>Contact number to be added</small></span></div>
-  </div></section>
+  const firstPharmacy = pharmacies[0];
+  const firstPharmacist = firstPharmacy ? pharmacists.find((person) => person.pharmacy_id === firstPharmacy.id) : undefined;
+  const firstMedicines = firstPharmacy ? medicines.filter((medicine) => medicine.pharmacy_id === firstPharmacy.id) : [];
 
-  <section className="public-section" id="about"><div className="site-container about-layout">
-   <div className="section-copy"><span className="section-eyebrow">ABOUT THE PHARMACY</span><h2>Your neighbourhood health partner.</h2><p>Welcome to our pharmacy. We aim to make it easier to find everyday healthcare essentials and get in touch with the pharmacy team.</p><p className="placeholder-note">Store description is a sample placeholder. The pharmacy owner can add verified store information from the owner dashboard.</p><Link href="#contact" className="inline-link">Get in touch <ArrowRight size={16}/></Link></div>
-   <div className="about-feature-list"><article><span><Pill/></span><div><h3>Everyday essentials</h3><p>Browse a sample preview of commonly requested healthcare products.</p></div></article><article><span><UserRound/></span><div><h3>Pharmacy guidance</h3><p>Speak with the pharmacy team for product and availability information.</p></div></article><article><span><ShieldCheck/></span><div><h3>Clear information</h3><p>Store details and stock information should be confirmed directly.</p></div></article></div>
-  </div></section>
+  return <main>
+    <header className="public-header"><div className="site-container header-inner">
+      <Link href="/" className="site-brand"><span className="brand-symbol"><Pill size={22}/></span><span>Medical<span>Stock</span><small>YOUR LOCAL PHARMACY</small></span></Link>
+      <nav className="public-nav" aria-label="Main navigation"><Link href="/">Home</Link><Link href="#about">About Pharmacy</Link><Link href="#pharmacist">Pharmacist</Link><Link href="#stock">Medicine Stock</Link><Link href="#contact">Contact</Link></nav>
+      <Link href="/owner/login" className="header-owner">Owner Login <ArrowRight size={15}/></Link>
+    </div></header>
 
-  <section className="public-section pharmacist-section" id="pharmacist"><div className="site-container pharmacist-layout">
-   <div className="pharmacist-art"><div className="pharmacist-avatar"><Stethoscope size={58}/></div><span className="avatar-caption">PHARMACIST PROFILE</span></div>
-   <div className="section-copy"><span className="section-eyebrow">MEET YOUR PHARMACIST</span><h2>Professional care, with a personal touch.</h2><p>Our pharmacist profile will share verified professional details and pharmacy availability once configured by the store owner.</p><div className="profile-placeholder"><UserRound size={18}/><span><b>Pharmacist details pending setup</b><small>Name, qualifications and registration details will appear here after verification.</small></span></div></div>
-  </div></section>
+    <section className="pharmacy-hero"><div className="site-container hero-layout">
+      <div className="hero-content"><span className="eyebrow"><i/> VERIFIED PUBLIC PHARMACY INFORMATION</span><h1>{firstPharmacy ? <>Care for your health.<br/><em>{firstPharmacy.name}</em></> : <>Care for your health.<br/><em>Close to home.</em></>}</h1>
+        <p className="hero-description">{firstPharmacy?.public_description || "Find pharmacy information, public pharmacist profiles and listed medicine information shared by participating stores."}</p>
+        <div className="hero-buttons"><Link href="#stock" className="button-primary">Explore medicine stock <ArrowRight size={17}/></Link><Link href="#contact" className="button-outline">Contact pharmacy</Link></div>
+        <div className="hero-assurances"><span><ShieldCheck size={17}/> Public store information</span><span><HeartPulse size={17}/> Confirm availability directly</span></div>
+      </div>
+      <div className="hero-visual" aria-label="Decorative pharmacy illustration"><div className="hero-circle circle-large"/><div className="hero-circle circle-small"/><div className="hero-cross">✚</div>
+        <div className="hero-card-product product-carton"><Pill size={37}/><b>HEALTH<br/>ESSENTIALS</b><small>PHARMACY CARE</small></div>
+        <div className="hero-card-product product-bottle"><span>VITA</span><small>WELLNESS</small></div><div className="hero-card-product product-pack"><b>ORS</b><small>HYDRATION</small></div>
+        <div className="hero-sticker"><HeartPulse size={19}/><b>Your health<br/>matters</b></div>
+      </div>
+    </div></section>
 
-  <section className="public-section stock-section" id="stock"><div className="site-container">
-   <div className="section-heading-row"><div><span className="section-eyebrow">MEDICINE STOCK PREVIEW</span><h2>Everyday healthcare essentials.</h2><p>Explore these clearly labelled sample catalogue items.</p></div><span className="sample-badge">SAMPLE PREVIEW</span></div>
-   <div className="sample-medicine-grid">{sampleMedicines.map(m=><article className="sample-medicine-card" key={m.name}><div className={`sample-product-art ${m.tone}`}><span>{m.initials}</span><small>ILLUSTRATION</small></div><div className="sample-product-info"><span>{m.category}</span><h3>{m.name}</h3><p>{m.detail}</p><div className="sample-stock-label">Example item · Stock not confirmed</div></div></article>)}</div>
-   <p className="stock-disclaimer">These are sample placeholders only, not actual pharmacy inventory or availability. Contact the pharmacy to confirm product details, pricing and stock.</p><Link href="#contact" className="inline-link">Ask about a medicine <ArrowRight size={16}/></Link>
-  </div></section>
+    <section className="quick-info"><div className="site-container quick-info-grid">
+      <div><MapPin/><span><b>Visit our pharmacy</b><small>{firstPharmacy ? [firstPharmacy.address,firstPharmacy.city,firstPharmacy.state,firstPharmacy.postal_code].filter(Boolean).join(", ") || "Not Added Yet" : "No published pharmacy yet"}</small></span></div>
+      <div><Clock3/><span><b>Opening hours</b><small>{firstPharmacy?.opening_hours && Object.keys(firstPharmacy.opening_hours).length ? "See store information" : "Not Added Yet"}</small></span></div>
+      <div><Phone/><span><b>Call the pharmacy</b><small>{firstPharmacy?.phone || "Not Added Yet"}</small></span></div>
+    </div></section>
 
-  <section className="public-section contact-section" id="contact"><div className="site-container contact-panel">
-   <div><span className="section-eyebrow">CONTACT YOUR PHARMACY</span><h2>We’re here to help.</h2><p>Need to check a medicine or ask a question? Use the pharmacy’s verified contact details once they are available.</p></div>
-   <div className="contact-placeholder-list"><p><MapPin/> <span>Store address <b>To be added by owner</b></span></p><p><Phone/> <span>Phone number <b>To be added by owner</b></span></p><p><Clock3/> <span>Opening hours <b>To be added by owner</b></span></p></div>
-  </div></section>
+    <section className="public-section" id="about"><div className="site-container about-layout">
+      <div className="section-copy"><span className="section-eyebrow">ABOUT THE PHARMACY</span><h2>{firstPharmacy?.name || "Your neighbourhood health partner."}</h2>
+        <p>{firstPharmacy?.public_description || "Store information will appear here when a pharmacy owner publishes an approved public profile."}</p>
+        <p className="placeholder-note">{firstPharmacy ? "Only information from a published pharmacy profile is displayed." : "No approved public pharmacy profile is available yet."}</p>
+        {firstPharmacy && <Link href={`/store/${firstPharmacy.slug}`} className="inline-link">View pharmacy page <ArrowRight size={16}/></Link>}
+      </div>
+      <div className="about-feature-list"><article><span><Pill/></span><div><h3>Medicine information</h3><p>Only listed catalogue items from published pharmacies appear here.</p></div></article><article><span><UserRound/></span><div><h3>Public pharmacist profiles</h3><p>Pharmacist details appear only when the pharmacy owner makes the profile public.</p></div></article><article><span><ShieldCheck/></span><div><h3>Store information</h3><p>Private records and licence documents are not displayed on public pages.</p></div></article></div>
+    </div></section>
 
-  <footer className="public-footer"><div className="site-container footer-content"><Link href="/" className="site-brand footer-brand"><span className="brand-symbol"><Pill size={21}/></span><span>Medical<span>Stock</span><small>YOUR LOCAL PHARMACY</small></span></Link><p>© {new Date().getFullYear()} Medical Stock. All rights reserved.</p><Link href="/owner/login">Pharmacy owner? <ChevronRight size={15}/></Link></div><div className="footer-disclaimer">Medicine information is for general reference only and is not medical advice. Always consult a qualified healthcare professional. Prescription medicines are supplied only in accordance with applicable rules.</div></footer>
- </main>;
+    <section className="public-section pharmacist-section" id="pharmacist"><div className="site-container pharmacist-layout">
+      <div className="pharmacist-art"><div className="pharmacist-avatar"><Stethoscope size={58}/></div><span className="avatar-caption">PHARMACIST PROFILE</span></div>
+      <div className="section-copy"><span className="section-eyebrow">MEET YOUR PHARMACIST</span><h2>{firstPharmacist?.full_name || "Pharmacist information"}</h2>
+        {firstPharmacist ? <><p>{firstPharmacist.qualification || "Qualification: Not Added Yet"}</p><div className="profile-placeholder"><UserRound size={18}/><span><b>{firstPharmacist.full_name}</b><small>{firstPharmacist.availability_note || "Availability: Not Added Yet"}</small></span></div></> : <div className="profile-placeholder"><UserRound size={18}/><span><b>Not Added Yet</b><small>No public pharmacist profile has been provided for this pharmacy.</small></span></div>}
+      </div>
+    </div></section>
+
+    <section className="public-section stock-section" id="stock"><div className="site-container">
+      <div className="section-heading-row"><div><span className="section-eyebrow">MEDICINE STOCK PREVIEW</span><h2>Listed pharmacy medicines.</h2><p>Only actual listed catalogue records from published pharmacies are shown.</p></div><span className="sample-badge">LIVE PUBLIC DATA</span></div>
+      {firstMedicines.length ? <div className="sample-medicine-grid">{firstMedicines.map((medicine) => {
+        const stock = Array.isArray(medicine.medicine_stock) ? medicine.medicine_stock[0] : medicine.medicine_stock;
+        const stockLabel = stock?.status === "in_stock" ? "In stock · Confirm with store" : stock?.status === "low_stock" ? "Low stock · Confirm with store" : stock?.status === "out_of_stock" ? "Out of stock" : "Stock status: Not Added Yet";
+        return <article className="sample-medicine-card" key={medicine.id}><div className="sample-product-art mint"><span><Pill size={30}/></span><small>MEDICINE</small></div><div className="sample-product-info"><span>{medicine.brand_name || medicine.generic_name || "Medicine"}</span><h3>{medicine.name}</h3><p>{[medicine.strength,medicine.dosage_form].filter(Boolean).join(" · ") || "Details: Not Added Yet"}</p><div className="sample-stock-label">{stockLabel}</div></div></article>;
+      })}</div> : <div className="profile-placeholder"><Pill size={18}/><span><b>Not Added Yet</b><small>No public medicine listings are available for this pharmacy.</small></span></div>}
+      <p className="stock-disclaimer">Stock status can change and is not a reservation or guarantee. Confirm availability directly with the pharmacy. No stock quantities are published on this homepage.</p>
+      {firstPharmacy && <Link href={`/store/${firstPharmacy.slug}`} className="inline-link">View full medicine catalogue <ArrowRight size={16}/></Link>}
+    </div></section>
+
+    <section className="public-section contact-section" id="contact"><div className="site-container contact-panel">
+      <div><span className="section-eyebrow">CONTACT YOUR PHARMACY</span><h2>We’re here to help.</h2><p>Contact details below come from the published pharmacy profile.</p></div>
+      <div className="contact-placeholder-list"><p><MapPin/> <span>Store address <b>{firstPharmacy ? [firstPharmacy.address,firstPharmacy.city,firstPharmacy.state,firstPharmacy.postal_code].filter(Boolean).join(", ") || "Not Added Yet" : "Not Added Yet"}</b></span></p><p><Phone/> <span>Phone number <b>{firstPharmacy?.phone || "Not Added Yet"}</b></span></p><p><Clock3/> <span>Opening hours <b>{firstPharmacy?.opening_hours && Object.keys(firstPharmacy.opening_hours).length ? "Available on pharmacy page" : "Not Added Yet"}</b></span></p></div>
+    </div></section>
+
+    {pharmacies.length > 1 && <section className="public-section"><div className="site-container"><div className="section-heading-row"><div><span className="section-eyebrow">PUBLISHED PHARMACIES</span><h2>Find a pharmacy.</h2></div></div><div className="sample-medicine-grid">{pharmacies.map((pharmacy) => <article className="sample-medicine-card" key={pharmacy.id}><div className="sample-product-art mint"><span><Pill size={30}/></span><small>PHARMACY</small></div><div className="sample-product-info"><h3>{pharmacy.name}</h3><p>{[pharmacy.city,pharmacy.state].filter(Boolean).join(", ") || "Address: Not Added Yet"}</p><Link href={`/store/${pharmacy.slug}`} className="inline-link">View pharmacy <ArrowRight size={16}/></Link></div></article>)}</div></div></section>}
+
+    <footer className="public-footer"><div className="site-container footer-content"><Link href="/" className="site-brand footer-brand"><span className="brand-symbol"><Pill size={21}/></span><span>Medical<span>Stock</span><small>YOUR LOCAL PHARMACY</small></span></Link><p>© {new Date().getFullYear()} Medical Stock. All rights reserved.</p><Link href="/owner/login">Pharmacy owner? <ChevronRight size={15}/></Link></div><div className="footer-disclaimer">Medicine information is for general reference only and is not medical advice. Always consult a qualified healthcare professional. Prescription medicines are supplied only in accordance with applicable rules.</div></footer>
+  </main>;
 }
