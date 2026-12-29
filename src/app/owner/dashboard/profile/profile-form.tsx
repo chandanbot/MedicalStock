@@ -133,15 +133,13 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
       const client = createClient();
       let pharmacyId = pharmacy?.id;
       if (!pharmacyId) {
-        const { data: { user } } = await client.auth.getUser();
-        if (!user) throw new Error("Your owner session has expired. Please sign in again.");
-        const slug = values.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + crypto.randomUUID().slice(0, 8);
-        const { data, error } = await client.from("pharmacies").insert({
-          owner_user_id: user.id,
-          name: values.name.trim(), slug, is_published: false,
-        }).select("id").single();
-        if (error || !data) throw error ?? new Error("Could not create pharmacy profile.");
-        pharmacyId = data.id;
+        const createResponse = await fetch("/api/owner/profile", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "create", name: values.name.trim() }),
+        });
+        const createResult = await createResponse.json();
+        if (!createResponse.ok) throw new Error(createResult.error || "Could not create pharmacy profile.");
+        pharmacyId = createResult.pharmacyId as string;
       }
 
       let nextLogo = logoUrl;
@@ -173,23 +171,21 @@ export default function MedicalStoreProfileForm({ pharmacy, licence, ownerEmail 
       if (nextBanner) updatePayload.banner_url = nextBanner;
       if (values.store_description.trim()) updatePayload.public_description = values.store_description.trim();
 
-      const { error: updateError } = await client.from("pharmacies").update(updatePayload).eq("id", pharmacyId);
-      if (updateError) throw updateError;
+      const licencePayload: Record<string, unknown> | null = values.licence_number.trim() ? {
+        licence_number: values.licence_number.trim(),
+        ...(values.licence_type.trim() ? { licence_type: values.licence_type.trim() } : {}),
+        ...(values.licence_holder_name.trim() ? { licence_holder_name: values.licence_holder_name.trim() } : {}),
+        ...(values.issued_on.trim() ? { issued_on: values.issued_on.trim() } : {}),
+        ...(values.valid_until.trim() ? { valid_until: values.valid_until.trim() } : {}),
+        ...(nextLicencePath ? { document_path: nextLicencePath } : {}),
+      } : null;
 
-      if (values.licence_number.trim()) {
-        const licencePayload: Record<string, unknown> = {
-          pharmacy_id: pharmacyId, licence_number: values.licence_number.trim(),
-        };
-        if (values.licence_type.trim()) licencePayload.licence_type = values.licence_type.trim();
-        if (values.licence_holder_name.trim()) licencePayload.licence_holder_name = values.licence_holder_name.trim();
-        if (values.issued_on.trim()) licencePayload.issued_on = values.issued_on.trim();
-        if (values.valid_until.trim()) licencePayload.valid_until = values.valid_until.trim();
-        if (nextLicencePath) licencePayload.document_path = nextLicencePath;
-        const licenceWrite = licence?.id
-          ? await client.from("pharmacy_licences").update(licencePayload).eq("id", licence.id)
-          : await client.from("pharmacy_licences").insert(licencePayload);
-        if (licenceWrite.error) throw licenceWrite.error;
-      }
+      const saveResponse = await fetch("/api/owner/profile", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "save", pharmacyId, profile: updatePayload, licence: licencePayload, licenceId: licence?.id }),
+      });
+      const saveResult = await saveResponse.json();
+      if (!saveResponse.ok) throw new Error(saveResult.error || "Unable to save store profile.");
 
       setLogoUrl(nextLogo); setBannerUrl(nextBanner); setLicencePath(nextLicencePath);
       setLogoFile(null); setBannerFile(null); setLicenceFile(null);
