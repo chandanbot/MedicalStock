@@ -46,12 +46,25 @@ export async function POST(request: Request) {
 
   // Never trust a pharmacy ID from the browser: resolve it against the authenticated owner.
   const { data: ownedPharmacy, error: ownershipError } = await supabase.from("pharmacies")
-    .select("id").eq("id", body.pharmacyId).eq("owner_user_id", user.id).maybeSingle();
+    .select("id,name,phone,address,city,state,postal_code")
+    .eq("id", body.pharmacyId).eq("owner_user_id", user.id).maybeSingle();
   if (ownershipError || !ownedPharmacy) {
     return NextResponse.json({ error: "You are not authorized to edit this pharmacy." }, { status: 403 });
   }
 
   const profile = Object.fromEntries(Object.entries(body.profile ?? {}).filter(([key]) => profileColumns.has(key)));
+  const candidate = { ...ownedPharmacy, ...profile };
+  const phone = typeof candidate.phone === "string" ? candidate.phone : "";
+  const pin = typeof candidate.postal_code === "string" ? candidate.postal_code : "";
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (!String(candidate.name ?? "").trim() || !String(candidate.address ?? "").trim() ||
+      !String(candidate.city ?? "").trim() || !String(candidate.state ?? "").trim() ||
+      !/^\d{6}$/.test(pin)) {
+    return NextResponse.json({ error: "Store name, contact number and complete address with a 6-digit PIN code are required." }, { status: 400 });
+  }
+  if (!/^[+]?\d[\d\s()-]+$/.test(phone) || phoneDigits.length < 10 || phoneDigits.length > 15) {
+    return NextResponse.json({ error: "Enter a valid contact number containing 10 to 15 digits." }, { status: 400 });
+  }
   if (Object.keys(profile).length) {
     const { error } = await supabase.from("pharmacies").update(profile)
       .eq("id", ownedPharmacy.id).eq("owner_user_id", user.id);
