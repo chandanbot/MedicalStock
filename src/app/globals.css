@@ -62,3 +62,29 @@ h1 { font-size:clamp(38px,5vw,62px); line-height:1.06; letter-spacing:-.045em; m
  .search-panel .primary-btn { width:100%; }
  .section { padding:58px 0; }
 }
+
+/* Component class aliases used by the current app pages */
+header { border-bottom: 1px solid var(--line); background: rgba(255,255,255,.94); }
+.brand .mark { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; color:#fff; background:var(--green); font-size:25px; }
+.links { display:flex; gap:26px; color:#52635a; font-size:14px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; background:var(--green); color:white; border-radius:999px; padding:12px 19px; font-weight:700; border:0; cursor:pointer; }
+.tag { display:inline-block; color:var(--green-dark); background:#dff2e6; padding:8px 13px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
+.secondary { display:inline-flex; align-items:center; justify-content:center; padding:12px 19px; border:1px solid #cbded2; border-radius:999px; color:var(--green-dark); font-weight:700; background:white; cursor:pointer; }
+.symbol { width:62px; height:62px; border-radius:20px; display:grid; place-items:center; background:#e3f5e9; font-size:30px; }
+.search { background:white; border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:0 12px 38px rgba(23,65,43,.08); display:flex; gap:12px; }
+.search input { flex:1; min-width:0; border:1px solid #e5eee9; border-radius:10px; padding:10px 12px; color:var(--ink); }
+.heading { max-width:650px; margin-bottom:32px; }
+.heading h2 { font-size:clamp(28px,3vw,38px); letter-spacing:-.03em; margin:0 0 12px; }
+.heading p { color:var(--muted); line-height:1.7; margin:0; }
+.card { border:1px solid var(--line); border-radius:18px; padding:24px; background:white; }
+.card h3 { margin:14px 0 8px; font-size:18px; }
+.card p { margin:0; color:var(--muted); font-size:14px; line-height:1.7; }
+.soft { background:var(--surface); }
+.contact { background:white; border:1px solid var(--line); border-radius:20px; padding:26px; }
+.contact p { color:var(--muted); line-height:1.7; }
+@media (max-width:760px) {
+  .links { display:none; }
+  .search { flex-direction:column; }
+  .search .btn { width:100%; }
+}
