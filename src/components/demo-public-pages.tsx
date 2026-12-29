@@ -2,11 +2,13 @@ import Link from "next/link";
 import { ArrowRight, Clock3, MapPin, Mail, Phone, Pill, ShieldAlert, Stethoscope, Store, HeartPulse, ClipboardList, FileText, PackageCheck, CalendarDays, Info, BookOpen, Eye, Target, Users, Search, CheckCircle2 } from "lucide-react";
 import PublicSiteShell from "@/components/public-site-shell";
 import DemoMedicineCatalogue from "@/components/demo-medicine-catalogue";
+import type { PublicPharmacy } from "@/lib/public-pharmacy";
 
 const pharmacy = {name:"Aarogya Medical Store",tagline:"Your Health, Our Priority",description:"A sample neighbourhood pharmacy website created to demonstrate pharmacy information, medicine catalogue and stock updates.",location:"Demo Location, Agra, Uttar Pradesh, India",email:"demo@example.com",phone:"Demo contact — not available for real calls",hours:"Monday to Saturday: 9:00 AM – 9:00 PM",sunday:"Sunday: 10:00 AM – 2:00 PM"};
+const demoPharmacy = {id:"demo-pharmacy",name:pharmacy.name,display_name:pharmacy.name,slug:"aarogya-demo",owner_full_name:null,phone:null,whatsapp:null,address:"Demo Location",shop_number:null,street_area:null,city:"Agra",district:"Agra",state:"Uttar Pradesh",postal_code:null,google_maps_url:null,logo_url:null,banner_url:null,opening_hours:{opening_time:"9:00 AM",closing_time:"9:00 PM"},weekly_off:null,public_description:pharmacy.description,store_description:pharmacy.description,is_demo:true} as unknown as PublicPharmacy;
 const demoNotice = <div className="demo-notice"><ShieldAlert size={17}/><span><b>DEMO WEBSITE · SAMPLE INFORMATION</b> This is a fictional demonstration. No real pharmacy, pharmacist, licence, address, phone number, stock or verification is represented.</span></div>;
 function Heading({eyebrow,title,description}:{eyebrow:string;title:string;description?:string}){return <div className="demo-heading"><span>{eyebrow}</span><h2>{title}</h2>{description&&<p>{description}</p>}</div>}
-function DemoShell({page,children}:{page:string;children:React.ReactNode}){return <PublicSiteShell pharmacy={null} active={page}>{demoNotice}{children}</PublicSiteShell>}
+function DemoShell({page,children}:{page:string;children:React.ReactNode}){return <PublicSiteShell pharmacy={demoPharmacy} active={page}>{demoNotice}{children}</PublicSiteShell>}
 function PageHero({eyebrow,title,description}:{eyebrow:string;title:string;description:string}){return <section className="public-page-hero demo-page-hero"><div className="site-container"><span className="section-eyebrow">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div></section>}
 
 export function DemoPublicPage({page}:{page:"home"|"about"|"pharmacist"|"medicines"|"licence"|"stock-updates"|"contact"|"privacy-policy"|"terms-and-conditions"|"disclaimer"}){
